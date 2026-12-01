@@ -1,4 +1,9 @@
 import type { NextConfig } from "next";
+import { assertNoPrivilegedPublicKeyConfigured } from "./src/lib/env/public";
+
+// Pre-build safeguard: fail immediately if a privileged Supabase key is exposed in NEXT_PUBLIC_SUPABASE_ANON_KEY,
+// while allowing public marketing builds to proceed when optional Supabase env vars are absent.
+assertNoPrivilegedPublicKeyConfigured();
 
 const nextConfig: NextConfig = {
   reactCompiler: true,

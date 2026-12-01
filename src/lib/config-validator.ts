@@ -1,80 +1,100 @@
 /**
  * Configuration Validator
- * Validates environment variables and provides helpful error messages
+ * Delegates environment validation to the canonical Zod env boundary without exposing secret values.
  */
 
+import {
+  assertNoPrivilegedPublicKeyConfigured,
+  getPublicEnv,
+} from "./env/public";
+
+const PLACEHOLDER_MARKERS = ["example.com", "your-smtp", "placeholder"];
+
+function isConfiguredNonPlaceholder(value: string | undefined): boolean {
+  const trimmed = value?.trim();
+  if (!trimmed) return false;
+  const lower = trimmed.toLowerCase();
+  return !PLACEHOLDER_MARKERS.some((marker) => lower.includes(marker));
+}
+
 export interface ConfigValidation {
-  isValid: boolean
-  errors: string[]
-  warnings: string[]
-  mode: 'production' | 'demo' | 'development'
+  isValid: boolean;
+  errors: string[];
+  warnings: string[];
+  mode: "production" | "demo" | "development";
 }
 
 export class ConfigValidator {
-  
   static validateEnvironment(): ConfigValidation {
-    const errors: string[] = []
-    const warnings: string[] = []
-    
-    // Check Supabase database configuration
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-    
-    const isSupabaseConfigured = 
-      supabaseUrl && 
-      supabaseUrl !== "https://placeholder-project.supabase.co" &&
-      supabaseKey && 
-      supabaseKey !== "placeholder-key";
-      
-    if (!isSupabaseConfigured) {
-      warnings.push('Supabase URL or Anon Key is not configured - database operations will fail or fall back')
+    const errors: string[] = [];
+    const warnings: string[] = [];
+
+    let hasPrivilegedKeyError = false;
+    try {
+      assertNoPrivilegedPublicKeyConfigured();
+    } catch (err) {
+      hasPrivilegedKeyError = true;
+      errors.push(
+        err instanceof Error
+          ? err.message
+          : "Privileged Supabase key must not be configured as NEXT_PUBLIC_SUPABASE_ANON_KEY"
+      );
     }
-    
-    // Check security configuration is skipped in validator to prevent build-time alerts.
-    
-    // Check Gmail SMTP configuration
-    const gmailUser = process.env.GMAIL_USER
-    const gmailPass = process.env.GMAIL_PASS
-    if (!gmailUser || !gmailPass) {
-      warnings.push('Gmail SMTP email configuration is missing - notifications will be logged only')
+
+    if (!hasPrivilegedKeyError) {
+      try {
+        getPublicEnv();
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : "Supabase public configuration is missing or invalid";
+        if (process.env.NODE_ENV === "production") {
+          errors.push(msg);
+        } else {
+          warnings.push(msg);
+        }
+      }
     }
-    
-    // Determine mode
-    let mode: 'production' | 'demo' | 'development' = 'development'
-    
-    if (process.env.NODE_ENV === 'production') {
-      mode = errors.length === 0 ? 'production' : 'demo'
-    } else if (process.env.NEXT_PUBLIC_FORCE_DEMO_MODE === 'true') {
-      mode = 'demo'
+
+    if (typeof window === "undefined") {
+      const hasGmailUser = isConfiguredNonPlaceholder(process.env.GMAIL_USER);
+      const hasGmailPass = isConfiguredNonPlaceholder(process.env.GMAIL_PASS);
+      if (!hasGmailUser || !hasGmailPass) {
+        warnings.push(
+          "Optional Gmail SMTP configuration is absent - demo email notifications are disabled"
+        );
+      }
     }
-    
+
+    const mode: "production" | "demo" | "development" =
+      process.env.NODE_ENV === "production" ? "production" : "development";
+
     return {
       isValid: errors.length === 0,
       errors,
       warnings,
-      mode
-    }
+      mode,
+    };
   }
-  
-  static logConfigurationStatus() {
-    const validation = this.validateEnvironment()
-    
-    console.log(`🔧 Viala Configuration Status: ${validation.mode.toUpperCase()} MODE`)
-    
+
+  static logConfigurationStatus(): ConfigValidation {
+    const validation = this.validateEnvironment();
+
+    console.log(
+      `[config] Configuration Status: ${validation.mode.toUpperCase()} MODE`
+    );
+
     if (validation.errors.length > 0) {
-      console.error('❌ Configuration Errors:')
-      validation.errors.forEach(error => console.error(`  - ${error}`))
+      console.error("[config] Configuration Errors:");
+      validation.errors.forEach((error) => console.error(`  - ${error}`));
     }
-    
+
     if (validation.warnings.length > 0) {
-      console.warn('⚠️  Configuration Warnings:')
-      validation.warnings.forEach(warning => console.warn(`  - ${warning}`))
+      console.warn("[config] Configuration Warnings:");
+      validation.warnings.forEach((warning) => console.warn(`  - ${warning}`));
     }
-    
-    if (validation.isValid) {
-      console.log('✅ Configuration is valid')
-    }
-    
-    return validation
+
+    return validation;
   }
 }

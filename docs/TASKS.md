@@ -39,6 +39,32 @@
 - **Explicit Exclusions:** No operational Postgres tables, inventory imports, risk calculations, or resolution workflows yet.
 - **Blocking Gates & Required Evidence:** Confirmed credential rotation evidence; clean `tsc`, `eslint`, `next build`, and CI run logs.
 
+### Phase 1 Work-Package Gates (Packages 1D–1F & Pre-Public-Launch)
+
+- **Package 1D — Supabase SSR & Authentication Gates:**
+  - Build-time `server-only` module protection.
+  - Browser/server Supabase client separation.
+  - Prohibited Client Component import verification.
+  - Canonical `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` naming and controlled migration from `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+  - Privileged key rejection before client bundle generation.
+  - Verified session refresh and cookie propagation in Next.js 16 `src/proxy.ts`.
+  - Removal of legacy authentication (`src/lib/auth.ts`, `src/lib/demo-auth.ts`, `ProductionAuthProvider`, `/api/auth/*`) and metadata-based authorisation.
+  - Authentication must not grant operational permissions before Phase 2.
+- **Package 1E — Mock-Data Isolation Gates:**
+  - Complete operational mock-data isolation (`src/lib/db.ts` disconnected from operational API routes).
+  - Approved CSP origin configuration.
+- **Package 1F — Engineering Quality, Testing & CI Gates:**
+  - Portable, repository-relative regression test configuration and permanent test execution commands.
+  - ESLint and Jest tooling remediation.
+  - Reproducible font loading and successful production `next build`.
+  - Dependency security assessment and CI integration (`.github/workflows/ci.yml`).
+- **Mandatory Pre-Public-Launch Gates:**
+  - Verified distributed abuse prevention for the public demo endpoint (`/api/book-demo`).
+  - Verified streaming or upstream request-body size enforcement (beyond post-read 16 KB validation).
+  - External email functionality (`BOOK_DEMO_EMAIL_ENABLED`) must remain disabled (`false`) until these controls are approved and verified.
+  - Verify `demo_requests` database grants and RLS before exposing the public submission endpoint.
+  - Remove or approve unsupported legal identity, branding, product capability, and onboarding claims in existing marketing templates (including `src/lib/email-templates.ts`).
+
 ---
 
 ## 3. Phase 2 — Database Architecture, Identity, Tenancy & RLS

@@ -23,6 +23,18 @@ interface InternalNotificationData {
 }
 
 /**
+ * Escape untrusted string values before interpolating into HTML email templates.
+ */
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
  * Generate premium HTML for customer confirmation email
  */
 export function getCustomerConfirmationHtml(data: CustomerConfirmationData): string {
@@ -237,19 +249,19 @@ export function getCustomerConfirmationHtml(data: CustomerConfirmationData): str
               <table style="width: 100%; border-collapse: collapse; font-size: 13px; font-family: 'Inter', sans-serif;">
                 <tr>
                   <td style="padding: 6px 0; color: #64748B; font-weight: 500; text-align: left; width: 40%;">Organization Name</td>
-                  <td style="padding: 6px 0; color: #0F172A; font-weight: 700; text-align: right; width: 60%;">${data.organization_name}</td>
+                  <td style="padding: 6px 0; color: #0F172A; font-weight: 700; text-align: right; width: 60%;">${escapeHtml(data.organization_name)}</td>
                 </tr>
                 <tr>
                   <td style="padding: 6px 0; color: #64748B; font-weight: 500; text-align: left;">Organization Type</td>
-                  <td style="padding: 6px 0; color: #0F172A; font-weight: 700; text-align: right;">${data.organization_type}</td>
+                  <td style="padding: 6px 0; color: #0F172A; font-weight: 700; text-align: right;">${escapeHtml(data.organization_type)}</td>
                 </tr>
                 <tr>
                   <td style="padding: 6px 0; color: #64748B; font-weight: 500; text-align: left;">Submitted Email</td>
-                  <td style="padding: 6px 0; color: #0F172A; font-weight: 700; text-align: right;">${data.work_email}</td>
+                  <td style="padding: 6px 0; color: #0F172A; font-weight: 700; text-align: right;">${escapeHtml(data.work_email)}</td>
                 </tr>
                 <tr>
                   <td style="padding: 6px 0; color: #64748B; font-weight: 500; text-align: left;">Submission Date</td>
-                  <td style="padding: 6px 0; color: #0F172A; font-weight: 700; text-align: right;">${data.submitted_date}</td>
+                  <td style="padding: 6px 0; color: #0F172A; font-weight: 700; text-align: right;">${escapeHtml(data.submitted_date)}</td>
                 </tr>
               </table>
             </div>
@@ -402,37 +414,37 @@ export function getInternalNotificationHtml(data: InternalNotificationData): str
           <table class="table">
             <tr>
               <th>Name</th>
-              <td>${data.full_name}</td>
+              <td>${escapeHtml(data.full_name)}</td>
             </tr>
             <tr>
               <th>Email</th>
-              <td>${data.work_email}</td>
+              <td>${escapeHtml(data.work_email)}</td>
             </tr>
             <tr>
               <th>Phone</th>
-              <td>${data.phone || 'N/A'}</td>
+              <td>${escapeHtml(data.phone || 'N/A')}</td>
             </tr>
             <tr>
               <th>Organization</th>
-              <td>${data.organization_name}</td>
+              <td>${escapeHtml(data.organization_name)}</td>
             </tr>
             <tr>
               <th>Org Type</th>
-              <td>${data.organization_type}</td>
+              <td>${escapeHtml(data.organization_type)}</td>
             </tr>
             <tr>
               <th>Locations</th>
-              <td>${data.locations || 'N/A'}</td>
+              <td>${escapeHtml(data.locations || 'N/A')}</td>
             </tr>
             <tr>
               <th>Submitted At</th>
-              <td>${data.submitted_at}</td>
+              <td>${escapeHtml(data.submitted_at)}</td>
             </tr>
           </table>
           
           <h3 style="font-size: 14px; margin-bottom: 8px; color: #475569;">Message / Challenge:</h3>
           <div class="msg-box">
-            ${data.message ? data.message.replace(/\n/g, '<br />') : '<i>No message provided.</i>'}
+            ${data.message ? escapeHtml(data.message).replace(/\r?\n/g, '<br />') : '<i>No message provided.</i>'}
           </div>
           
           <div style="margin-top: 30px; text-align: center;">
