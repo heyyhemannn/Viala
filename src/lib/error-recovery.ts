@@ -46,12 +46,6 @@ export class ErrorRecovery {
   static handleAuthError(error: unknown, context: string): void {
     console.error(`Auth error in ${context}:`, error)
     
-    // Clear potentially corrupted auth state
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('demo-auth-user')
-      localStorage.removeItem('auth-token')
-    }
-    
     // Redirect to login with context
     if (typeof window !== 'undefined') {
       const url = new URL('/login', window.location.origin)

@@ -312,7 +312,7 @@ export function VialaChatbot({ className }: VialaChatbotProps) {
           {!isMinimized && (
             <div className="flex items-center justify-between text-xs mt-1">
               <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs">
-                {user.role.charAt(0).toUpperCase() + user.role.slice(1)} Access
+                {user.role ? `${user.role.charAt(0).toUpperCase()}${user.role.slice(1)} Access` : 'Permissions Unavailable'}
               </Badge>
               {isLoadingInventory && (
                 <div className="flex items-center space-x-1">

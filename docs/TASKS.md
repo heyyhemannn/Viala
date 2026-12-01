@@ -56,7 +56,7 @@
 - **Package 1F — Engineering Quality, Testing & CI Gates:**
   - Portable, repository-relative regression test configuration and permanent test execution commands.
   - ESLint and Jest tooling remediation.
-  - Reproducible font loading and successful production `next build`.
+  - Reproducible font loading, successful production `next build`, and actual Next.js framework-level `server-only` negative import test.
   - Dependency security assessment and CI integration (`.github/workflows/ci.yml`).
 - **Mandatory Pre-Public-Launch Gates:**
   - Verified distributed abuse prevention for the public demo endpoint (`/api/book-demo`).

@@ -13,7 +13,6 @@ import {
   getOptionalGmailEnv,
   getRequiredSupabaseServerEnv,
 } from "../env/server";
-import { AuthService } from "../auth";
 import { ConfigValidator } from "../config-validator";
 import {
   escapeHtml,
@@ -43,6 +42,7 @@ test("rejects missing required public Supabase configuration", () => {
       getPublicEnv({
         NODE_ENV: "production",
         NEXT_PUBLIC_SUPABASE_URL: undefined,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: undefined,
         NEXT_PUBLIC_SUPABASE_ANON_KEY: undefined,
       }),
     EnvConfigurationError
@@ -51,7 +51,7 @@ test("rejects missing required public Supabase configuration", () => {
     isPublicSupabaseConfigured({
       NODE_ENV: "production",
       NEXT_PUBLIC_SUPABASE_URL: "",
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: "",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "",
     }),
     false
   );
@@ -63,7 +63,7 @@ test("P1-01: enforces HTTPS in production and allows only loopback HTTP in non-p
       getPublicEnv({
         NODE_ENV: "production",
         NEXT_PUBLIC_SUPABASE_URL: "not-a-valid-url",
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: VALID_ANON_KEY,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: VALID_PUBLISHABLE_KEY,
       }),
     EnvConfigurationError
   );
@@ -72,7 +72,7 @@ test("P1-01: enforces HTTPS in production and allows only loopback HTTP in non-p
       getPublicEnv({
         NODE_ENV: "production",
         NEXT_PUBLIC_SUPABASE_URL: "ftp://example.supabase.co",
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: VALID_ANON_KEY,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: VALID_PUBLISHABLE_KEY,
       }),
     EnvConfigurationError
   );
@@ -81,7 +81,7 @@ test("P1-01: enforces HTTPS in production and allows only loopback HTTP in non-p
       getPublicEnv({
         NODE_ENV: "production",
         NEXT_PUBLIC_SUPABASE_URL: "http://localhost:54321",
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: VALID_ANON_KEY,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: VALID_PUBLISHABLE_KEY,
       }),
     EnvConfigurationError
   );
@@ -90,7 +90,7 @@ test("P1-01: enforces HTTPS in production and allows only loopback HTTP in non-p
       getPublicEnv({
         NODE_ENV: "development",
         NEXT_PUBLIC_SUPABASE_URL: "http://localhost.example.com:54321",
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: VALID_ANON_KEY,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: VALID_PUBLISHABLE_KEY,
       }),
     EnvConfigurationError
   );
@@ -99,7 +99,7 @@ test("P1-01: enforces HTTPS in production and allows only loopback HTTP in non-p
       getPublicEnv({
         NODE_ENV: "production",
         NEXT_PUBLIC_SUPABASE_URL: "https://user:pass@abcdefghijklmno.supabase.co",
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: VALID_ANON_KEY,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: VALID_PUBLISHABLE_KEY,
       }),
     EnvConfigurationError
   );
@@ -112,7 +112,7 @@ test("P1-01: enforces HTTPS in production and allows only loopback HTTP in non-p
     const devEnv = getPublicEnv({
       NODE_ENV: "development",
       NEXT_PUBLIC_SUPABASE_URL: loopbackUrl,
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: VALID_ANON_KEY,
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: VALID_PUBLISHABLE_KEY,
     });
     assert.equal(devEnv.NEXT_PUBLIC_SUPABASE_URL, loopbackUrl);
   }
@@ -124,7 +124,7 @@ test("rejects placeholder Supabase URLs and keys", () => {
       getPublicEnv({
         NODE_ENV: "production",
         NEXT_PUBLIC_SUPABASE_URL: "https://placeholder-project.supabase.co",
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: VALID_ANON_KEY,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: VALID_PUBLISHABLE_KEY,
       }),
     EnvConfigurationError
   );
@@ -133,7 +133,7 @@ test("rejects placeholder Supabase URLs and keys", () => {
       getPublicEnv({
         NODE_ENV: "production",
         NEXT_PUBLIC_SUPABASE_URL: VALID_URL,
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: "placeholder-key-that-is-long-enough",
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "placeholder-key-that-is-long-enough",
       }),
     EnvConfigurationError
   );
@@ -142,26 +142,40 @@ test("rejects placeholder Supabase URLs and keys", () => {
       getPublicEnv({
         NODE_ENV: "production",
         NEXT_PUBLIC_SUPABASE_URL: "https://your-project-ref.supabase.co",
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: VALID_ANON_KEY,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: VALID_PUBLISHABLE_KEY,
       }),
     EnvConfigurationError
   );
 });
 
-test("P1-02: accepts anon JWT and sb_publishable_ keys, rejects privileged or malformed keys", () => {
-  const jwtEnv = getPublicEnv({
+test("1D.3 & P1-02: accepts canonical publishable key and non-conflicting legacy anon JWT; rejects conflicting or privileged keys", () => {
+  const publishableEnv = getPublicEnv({
+    NODE_ENV: "production",
+    NEXT_PUBLIC_SUPABASE_URL: VALID_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: VALID_PUBLISHABLE_KEY,
+  });
+  assert.equal(
+    publishableEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    VALID_PUBLISHABLE_KEY
+  );
+
+  const legacyAliasEnv = getPublicEnv({
     NODE_ENV: "production",
     NEXT_PUBLIC_SUPABASE_URL: VALID_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: VALID_ANON_KEY,
   });
-  assert.equal(jwtEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY, VALID_ANON_KEY);
+  assert.equal(legacyAliasEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, VALID_ANON_KEY);
 
-  const publishableEnv = getPublicEnv({
-    NODE_ENV: "production",
-    NEXT_PUBLIC_SUPABASE_URL: VALID_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: VALID_PUBLISHABLE_KEY,
-  });
-  assert.equal(publishableEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY, VALID_PUBLISHABLE_KEY);
+  assert.throws(
+    () =>
+      getPublicEnv({
+        NODE_ENV: "production",
+        NEXT_PUBLIC_SUPABASE_URL: VALID_URL,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: VALID_PUBLISHABLE_KEY,
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: VALID_ANON_KEY,
+      }),
+    EnvConfigurationError
+  );
 
   for (const badKey of [
     PRIVILEGED_SERVICE_ROLE_KEY,
@@ -174,27 +188,37 @@ test("P1-02: accepts anon JWT and sb_publishable_ keys, rejects privileged or ma
         getPublicEnv({
           NODE_ENV: "production",
           NEXT_PUBLIC_SUPABASE_URL: VALID_URL,
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: badKey,
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: badKey,
         }),
       EnvConfigurationError
     );
   }
 
   assert.throws(
-    () => assertNoPrivilegedPublicKeyConfigured(PRIVILEGED_SERVICE_ROLE_KEY),
+    () =>
+      assertNoPrivilegedPublicKeyConfigured(PRIVILEGED_SERVICE_ROLE_KEY, undefined),
     EnvConfigurationError
   );
-  assert.doesNotThrow(() => assertNoPrivilegedPublicKeyConfigured(undefined));
+  assert.throws(
+    () =>
+      assertNoPrivilegedPublicKeyConfigured(undefined, "sb_secret_synthetic_key_12345"),
+    EnvConfigurationError
+  );
+  assert.doesNotThrow(() =>
+    assertNoPrivilegedPublicKeyConfigured(undefined, undefined)
+  );
 });
 
 test("ConfigValidator flags privileged public key as error even in development", () => {
   const prevNodeEnv = process.env.NODE_ENV;
   const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const prevKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const prevPubKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const prevAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   try {
     (process.env as Record<string, string | undefined>).NODE_ENV = "development";
     process.env.NEXT_PUBLIC_SUPABASE_URL = VALID_URL;
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = PRIVILEGED_SERVICE_ROLE_KEY;
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = PRIVILEGED_SERVICE_ROLE_KEY;
+    delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
     const result = ConfigValidator.validateEnvironment();
     assert.equal(result.isValid, false);
@@ -203,8 +227,12 @@ test("ConfigValidator flags privileged public key as error even in development",
     (process.env as Record<string, string | undefined>).NODE_ENV = prevNodeEnv;
     if (prevUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
     else process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
-    if (prevKey === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = prevKey;
+    if (prevPubKey === undefined)
+      delete process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    else process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = prevPubKey;
+    if (prevAnonKey === undefined)
+      delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = prevAnonKey;
   }
 });
 
@@ -228,7 +256,7 @@ test("prevents server-only env helpers from executing in browser context", () =>
       () =>
         getRequiredSupabaseServerEnv({
           NEXT_PUBLIC_SUPABASE_URL: VALID_URL,
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: VALID_ANON_KEY,
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: VALID_PUBLISHABLE_KEY,
         }),
       EnvConfigurationError
     );
@@ -242,10 +270,10 @@ test("prevents server-only env helpers from executing in browser context", () =>
   }
 });
 
-test("source files contain no hardcoded fallback credential patterns", () => {
+test("source files contain no hardcoded fallback credential patterns or legacy auth modules", () => {
   const filesToCheck = [
-    "src/lib/supabase.ts",
-    "src/lib/auth.ts",
+    "src/lib/supabase/client.ts",
+    "src/lib/supabase/server.ts",
     "src/app/api/book-demo/route.ts",
   ];
   const forbiddenPatterns = [
@@ -265,28 +293,21 @@ test("source files contain no hardcoded fallback credential patterns", () => {
       );
     }
   }
-});
 
-test("legacy AuthService fails closed on signIn, verifyToken, and generateJWT", async () => {
-  const signInRes = await AuthService.signIn(
-    "synthetic-user@example.test",
-    "synthetic-password"
-  );
-  assert.equal(signInRes.success, false);
-  assert.equal(signInRes.token, undefined);
-
-  const verifyRes = await AuthService.verifyToken("forged.jwt.token");
-  assert.equal(verifyRes.valid, false);
-  assert.equal(verifyRes.user, undefined);
-
-  assert.throws(() =>
-    AuthService.generateJWT({
-      userId: "synthetic-user-001",
-      email: "synthetic-user@example.test",
-      role: "admin",
-      pharmacyId: "pharm-1",
-    })
-  );
+  for (const retiredFile of [
+    "src/lib/auth.ts",
+    "src/lib/demo-auth.ts",
+    "src/lib/supabase.ts",
+    "src/hooks/use-demo-auth.ts",
+    "src/components/providers/production-auth-provider.tsx",
+    "src/lib/api-security.ts",
+  ]) {
+    assert.equal(
+      fs.existsSync(path.join(process.cwd(), retiredFile)),
+      false,
+      `Retired legacy auth file still exists: ${retiredFile}`
+    );
+  }
 });
 
 test("P1-05: HTML email templates escape untrusted characters and preserve multiline breaks", () => {

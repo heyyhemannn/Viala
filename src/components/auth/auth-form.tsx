@@ -26,12 +26,11 @@ export function AuthForm({ type }: { type: 'signin' | 'signup' }) {
         const result = await signIn(email, password)
         if (result.error) {
           setError(result.error)
-        } else {
-          router.push('/dashboard')
+        } else if (!result.superseded) {
+          router.push('/')
         }
       } else {
-        // Sign-up: backend integration coming later
-        setError('Account creation will be available after backend integration. Use admin@viala.com / admin123 to sign in.')
+        setError('Account registration is managed via organisation invitations.')
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred')
@@ -51,7 +50,7 @@ export function AuthForm({ type }: { type: 'signin' | 'signup' }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            placeholder="admin@viala.com"
+            placeholder="name@organization.org"
           />
         </div>
         <div className="space-y-2">

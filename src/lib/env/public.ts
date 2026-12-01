@@ -5,6 +5,7 @@ const KNOWN_PLACEHOLDER_PATTERNS = [
   "placeholder-key",
   "your-project-ref.supabase.co",
   "your-supabase-anon",
+  "your-supabase-publishable",
   "changeme",
   "replace-me",
 ];
@@ -121,6 +122,19 @@ export function isValidSupabaseUrlForEnv(
   return false;
 }
 
+const publicKeyFieldSchema = z
+  .string()
+  .trim()
+  .min(20, "Public Supabase key is required")
+  .refine(
+    isNotPlaceholder,
+    "Public Supabase key cannot use a placeholder value"
+  )
+  .refine(
+    isSafePublicSupabaseKey,
+    "Public Supabase key must be a valid sb_publishable_* or anon JWT key (privileged keys are rejected)"
+  );
+
 export const publicEnvSchema = z
   .object({
     NODE_ENV: z
@@ -134,18 +148,7 @@ export const publicEnvSchema = z
         isNotPlaceholder,
         "NEXT_PUBLIC_SUPABASE_URL cannot use a placeholder value"
       ),
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: z
-      .string()
-      .trim()
-      .min(20, "NEXT_PUBLIC_SUPABASE_ANON_KEY is required")
-      .refine(
-        isNotPlaceholder,
-        "NEXT_PUBLIC_SUPABASE_ANON_KEY cannot use a placeholder value"
-      )
-      .refine(
-        isSafePublicSupabaseKey,
-        "NEXT_PUBLIC_SUPABASE_ANON_KEY must be a valid public anon/publishable key (privileged keys are rejected)"
-      ),
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publicKeyFieldSchema,
   })
   .superRefine((data, ctx) => {
     if (!isValidSupabaseUrlForEnv(data.NEXT_PUBLIC_SUPABASE_URL, data.NODE_ENV)) {
@@ -174,12 +177,27 @@ export class EnvConfigurationError extends Error {
 
 /**
  * Pre-build safeguard: throws immediately if a recognisable privileged key
- * is assigned to NEXT_PUBLIC_SUPABASE_ANON_KEY, even when optional vars are unset.
+ * is assigned to NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY or legacy NEXT_PUBLIC_SUPABASE_ANON_KEY,
+ * even when optional vars are unset.
  */
 export function assertNoPrivilegedPublicKeyConfigured(
-  anonKey: string | undefined = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  publishableKey: string | undefined = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  legacyAnonKey: string | undefined = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 ): void {
-  if (anonKey && anonKey.trim().length > 0 && isPrivilegedSupabaseKey(anonKey)) {
+  if (
+    publishableKey &&
+    publishableKey.trim().length > 0 &&
+    isPrivilegedSupabaseKey(publishableKey)
+  ) {
+    throw new EnvConfigurationError(
+      "Privileged Supabase credentials must never be configured in NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY."
+    );
+  }
+  if (
+    legacyAnonKey &&
+    legacyAnonKey.trim().length > 0 &&
+    isPrivilegedSupabaseKey(legacyAnonKey)
+  ) {
     throw new EnvConfigurationError(
       "Privileged Supabase credentials must never be configured in NEXT_PUBLIC_SUPABASE_ANON_KEY."
     );
@@ -187,17 +205,59 @@ export function assertNoPrivilegedPublicKeyConfigured(
 }
 
 /**
- * Validates and returns browser-safe public environment variables.
- * Uses explicit Next.js-compatible property accesses for client bundle substitution.
+ * Pre-build safeguard: throws if both NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and
+ * legacy NEXT_PUBLIC_SUPABASE_ANON_KEY are configured with conflicting values.
+ */
+export function assertNoConflictingPublicAliases(
+  publishableKey: string | undefined = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  legacyAnonKey: string | undefined = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+): void {
+  const pub = publishableKey?.trim();
+  const anon = legacyAnonKey?.trim();
+  if (pub && anon && pub !== anon) {
+    throw new EnvConfigurationError(
+      "Conflicting values configured for NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and legacy NEXT_PUBLIC_SUPABASE_ANON_KEY."
+    );
+  }
+}
+
+/**
+ * Validates and returns browser-safe public environment variables using the canonical
+ * NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY contract.
+ *
+ * Transitional compatibility (scheduled for removal at Phase 2):
+ * - Accepts NEXT_PUBLIC_SUPABASE_ANON_KEY only when NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is unset.
+ * - Rejects conflicting simultaneously configured values for both names.
+ * - Uses explicit Next.js-compatible property accesses for client bundle substitution.
  */
 export function getPublicEnv(
   source: Record<string, string | undefined> = {
     NODE_ENV: process.env.NODE_ENV,
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   }
 ): PublicEnv {
-  const parsed = publicEnvSchema.safeParse(source);
+  const publishableRaw = source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+  const legacyAnonRaw = source.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+
+  assertNoPrivilegedPublicKeyConfigured(publishableRaw, legacyAnonRaw);
+
+  if (publishableRaw && legacyAnonRaw && publishableRaw !== legacyAnonRaw) {
+    throw new EnvConfigurationError(
+      "Conflicting values configured for NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and legacy NEXT_PUBLIC_SUPABASE_ANON_KEY."
+    );
+  }
+
+  const effectiveKey = publishableRaw || legacyAnonRaw || "";
+
+  const parsed = publicEnvSchema.safeParse({
+    NODE_ENV: source.NODE_ENV,
+    NEXT_PUBLIC_SUPABASE_URL: source.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: effectiveKey,
+  });
+
   if (!parsed.success) {
     const issues = parsed.error.issues.map(
       (issue) => `${issue.path.join(".") || "env"}: ${issue.message}`

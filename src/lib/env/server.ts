@@ -1,3 +1,4 @@
+import "server-only";
 import { z } from "zod";
 import {
   EnvConfigurationError,
@@ -44,6 +45,8 @@ export function getRequiredSupabaseServerEnv(
   return getPublicEnv({
     NODE_ENV: source.NODE_ENV,
     NEXT_PUBLIC_SUPABASE_URL: source.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+      source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: source.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   });
 }

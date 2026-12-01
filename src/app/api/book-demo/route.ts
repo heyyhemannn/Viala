@@ -125,7 +125,7 @@ export async function POST(req: Request) {
 
     const supabase = createClient(
       supabaseEnv.NEXT_PUBLIC_SUPABASE_URL,
-      supabaseEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY
+      supabaseEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
     );
 
     const submittedAtDate = new Date();

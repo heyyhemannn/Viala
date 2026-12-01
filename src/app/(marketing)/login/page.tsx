@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/components/providers/auth-provider';
+import { useAuth, sanitizeRedirectPath } from '@/components/providers/auth-provider';
 import {
   ArrowRight, AlertCircle, Loader2,
   TrendingUp, RotateCcw, Shield,
@@ -53,8 +53,10 @@ export default function LoginPage() {
       const res = await signIn(email, password);
       if (res?.error) {
         setErrorMsg(res.error);
-      } else {
-        router.push('/dashboard');
+      } else if (!res?.superseded) {
+        const params = new URLSearchParams(window.location.search);
+        const target = sanitizeRedirectPath(params.get('redirectedFrom'), '/');
+        router.push(target);
       }
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : 'An unexpected error occurred.');

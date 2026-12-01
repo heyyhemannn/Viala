@@ -1,26 +1,45 @@
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
+import { NextResponse, type NextRequest } from "next/server";
+import {
+  applyCookiesToResponse,
+  updateSupabaseSession,
+} from "@/lib/supabase/proxy";
 
-export const config = {
-  matcher: ['/admin/:path*', '/dashboard/:path*'],
+const PROTECTED_PREFIXES = ["/dashboard", "/admin"];
+
+function isProtectedPath(pathname: string): boolean {
+  return PROTECTED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
 }
 
+export const config = {
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js)$).*)",
+  ],
+};
+
 export async function proxy(request: NextRequest) {
-  // In development, avoid middleware auth checks to prevent redirect loops.
-  if (process.env.NODE_ENV !== 'production') {
-    return NextResponse.next()
+  const { response, userClaims, isConfigured } =
+    await updateSupabaseSession(request);
+
+  if (isProtectedPath(request.nextUrl.pathname)) {
+    if (!response.headers.get("Cache-Control")) {
+      response.headers.set(
+        "Cache-Control",
+        "private, no-cache, no-store, must-revalidate, max-age=0"
+      );
+    }
+    if (!isConfigured || !userClaims) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("redirectedFrom", request.nextUrl.pathname);
+      const redirectResponse = NextResponse.redirect(loginUrl);
+      redirectResponse.headers.set(
+        "Cache-Control",
+        "private, no-cache, no-store, must-revalidate, max-age=0"
+      );
+      return applyCookiesToResponse(response, redirectResponse);
+    }
   }
 
-  const token = request.cookies.get('auth-token')?.value
-
-  // If not authenticated, redirect to login
-  if (!token) {
-    const url = new URL('/login', request.url)
-    url.searchParams.set('redirectedFrom', request.nextUrl.pathname)
-    return NextResponse.redirect(url)
-  }
-
-  // Role checks are enforced server-side (API routes) and via UI guards.
-  // Middleware only ensures a session cookie exists.
-  return NextResponse.next()
+  return response;
 }

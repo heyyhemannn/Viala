@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import {
+  createBrowserSupabaseClient,
+  isBrowserSupabaseConfigured,
+} from "@/lib/supabase/client";
 
 export default function TestPage() {
   const [status, setStatus] = useState<"loading" | "ok" | "error">("loading");
@@ -9,6 +12,12 @@ export default function TestPage() {
 
   useEffect(() => {
     async function testConnection() {
+      if (!isBrowserSupabaseConfigured()) {
+        setStatus("error");
+        setDetail("Supabase public configuration is not set.");
+        return;
+      }
+      const supabase = createBrowserSupabaseClient();
       const { data, error } = await supabase
         .from("demo_requests")
         .select("*");

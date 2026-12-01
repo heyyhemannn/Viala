@@ -21,9 +21,10 @@ All versions below are verified from [package.json](../package.json), [package-l
 | **Language** | `typescript` | `^5.9.3` | `5.9.3` | `strict: true` in `tsconfig.json`; path alias `@/* → ./src/*` |
 | **Styling** | `tailwindcss`, `@tailwindcss/postcss` | `^4` | `4.1.18` | Tailwind CSS v4 |
 | **Validation** | `zod` | `^4.2.1` | `4.2.1` | Runtime schema validation for API/env/import inputs |
-| **Backend SDK** | `@supabase/supabase-js` | `^2.108.2` | `2.108.2` | Supabase client |
+| **Backend SDK** | `@supabase/supabase-js`, `@supabase/ssr` | `^2.108.2`, `0.10.3` | `2.108.2`, `0.10.3` | Supabase client and cookie-based Next.js SSR |
+| **Server Boundary** | `server-only` | `^0.0.1` | `0.0.1` | Build-time Client Component import guard |
 | **UI Primitives** | `@radix-ui/react-*`, `lucide-react`, `recharts`, `sonner` | Various | See `package-lock.json` | Existing component primitives |
-| **Legacy / Existing** | `jsonwebtoken` (`^9.0.3`), `nodemailer` (`^9.0.1`), `openai`, `@google/generative-ai`, `ai`, `tesseract.js` | Various | See `package-lock.json` | Legacy demo JWT (`jsonwebtoken`) and AI/OCR packages are **not** approved for MVP operational auth or regulated decisions |
+| **Legacy / Existing** | `nodemailer` (`^9.0.1`), `openai`, `@google/generative-ai`, `ai`, `tesseract.js` | Various | See `package-lock.json` | `jsonwebtoken` removed in Package 1D; AI/OCR packages are **not** approved for MVP operational auth or regulated decisions |
 | **Testing / Lint** | `eslint` (`^8.56.0`), `eslint-config-next` (`16.0.10`), `jest` (`^29.5.0`) | `^8.56.0` / `^29.5.0` | See `package-lock.json` | `jest.config.js` currently targets `eslint/__tests__/**/*.test.js` only |
 
 ### 1.2 Package Manager & Build Configuration
@@ -36,7 +37,7 @@ All versions below are verified from [package.json](../package.json), [package-l
 
 | Status | Dependency / Tooling | Purpose | Target Phase |
 | :--- | :--- | :--- | :---: |
-| **Required (not in lockfile)** | `@supabase/ssr` | Supported cookie-based SSR session handling for Next.js App Router | Phase 1–2 |
+| **Adopted (Package 1D)** | `@supabase/ssr` (`0.10.3`), `server-only` (`0.0.1`) | Cookie-based SSR session handling & build-time server-only boundary | Phase 1 (1D) |
 | **Required (not yet configured)** | Supabase CLI & local PostgreSQL test harness | Versioned SQL migrations, local RLS/JWT/command verification | Phase 2 |
 | **Required (not yet selected)** | Server-side CSV/XLSX parser (e.g., streaming/bounded parser) | Validated server-side import ingestion (`PRD §22`, `Schema §14`) | Phase 3 |
 | **Proposed future** | Browser E2E runner (e.g., Playwright) | End-to-end verification of auth, tenant isolation, and workflows | Phase 2–7 |
