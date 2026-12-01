@@ -218,28 +218,6 @@ const JOURNEY_OUTCOMES = [
   }
 ];
 
-// ─── Data: Testimonials ──────────────────────────────
-const TESTIMONIALS = [
-  {
-    quote: "VIALA sits above our existing PMS, giving us immediate visibility we never thought possible. In 90 days, we saved over ₹18 Lakhs in written-off stock across 20 locations, with zero setup disruption.",
-    role: "Director of Pharmacy Operations",
-    org: "Regional Pharmacy Chain",
-    outcome: "Recovered ₹18 Lakhs in 90 Days",
-  },
-  {
-    quote: "Manually tracking expiry policies was costing our team hundreds of hours. VIALA completely automated our distributor returns and branch rebalancing. The system paid for itself within the first 35 days.",
-    role: "Chief Operating Officer",
-    org: "Multi-Specialty Hospital Network",
-    outcome: "94% Waste Reduction",
-  },
-  {
-    quote: "For enterprise networks, compliance and traceability are non-negotiable. VIALA gives us fully signed audit trails and Schedule M logs for every single transfer and donation automatically.",
-    role: "Head of Supply Chain & Compliance",
-    org: "National Healthcare Distribution Group",
-    outcome: "100% Audit Readiness",
-  },
-];
-
 // ─── Data: Simulation Steps (Viala vs User action) ───
 const SIMULATION_DATA = [
   { // 0: Sold
@@ -319,7 +297,7 @@ export default function HomePage() {
   const [monthlyLoss, setMonthlyLoss] = useState<number>(85000); // Loss per branch
 
   const annualBaselineLoss = branches * monthlyLoss * 12;
-  const projectedRecovery = annualBaselineLoss * 0.82; // 82% average recovery rate
+  const projectedRecovery = annualBaselineLoss * 0.82; // Illustrative recovery assumption
   
   // Custom subscription pricing model
   const monthlySubscription = branches <= 5 
@@ -349,6 +327,7 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col overflow-x-hidden min-h-screen" style={{ background: PALETTE.surface }}>
+      <p className="bg-emerald-50 px-4 py-2 text-center text-sm text-emerald-950">Product preview. Dashboard data, workflows and figures are illustrative.</p>
       
       {/* ══════════════════════════════════════════════════════
           SECTION 1: HERO
@@ -1148,19 +1127,19 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── SECTION 5: ROI, TESTIMONIALS & IMPACT ── */}
+      {/* ── SECTION 5: ILLUSTRATIVE ROI & IMPACT ── */}
       <section className="py-24 bg-[#F7F6F3]">
         <div className="container-tight">
           
           <div className="text-center max-w-[620px] mx-auto mb-16">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#059669] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100 mb-3">
-              ROI & Proof
+              Illustrative ROI
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0D2B1A]">
               Calculate Your Recovery Potential
             </h2>
             <p className="mt-3 text-base text-[#5C7A68] leading-relaxed">
-              Slide to configure your network parameters and instantly see projected recovery metrics and verified operational testimonials.
+              Explore a fictional recovery scenario using adjustable inputs. Results are illustrative estimates.
             </p>
           </div>
 
@@ -1239,14 +1218,14 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right: Metrics & Testimonials Dashboard (6 cols) */}
+            {/* Illustrative results */}
             <div className="lg:col-span-6 flex flex-col justify-between gap-6">
               
               {/* Stat Strip */}
               <div className="bg-[#0A0A0A] text-white border border-[#1F2937] rounded-2xl p-5 grid grid-cols-3 gap-2 text-center shadow-lg">
                 {[
-                  { val: '94%', label: 'Waste Eliminated' },
-                  { val: '6 min', label: 'Decision Speed' },
+                  { val: '94%', label: 'Illustrative waste reduction' },
+                  { val: '6 min', label: 'Illustrative decision time' },
                   { val: `${roiMultiplier}x+`, label: 'Estimated ROI' }
                 ].map((s, i) => (
                   <div key={i} className="p-1">
@@ -1254,29 +1233,6 @@ export default function HomePage() {
                     <div className="text-[8px] uppercase font-bold text-white/60 tracking-wider mt-1">{s.label}</div>
                   </div>
                 ))}
-              </div>
-
-              {/* Verified Testimonial block */}
-              <div className="bg-white border border-[#D9DDD5] rounded-2xl p-6 flex flex-col justify-between flex-1 text-left relative shadow-sm">
-                <div>
-                  <div className="text-[#059669] text-xl font-serif leading-none mb-3">&ldquo;</div>
-                  <p className="text-xs text-[#0D2B1A] leading-relaxed mb-6 font-medium italic">
-                    {TESTIMONIALS[branches <= 5 ? 0 : branches <= 25 ? 1 : 2].quote}
-                  </p>
-                </div>
-                <div className="pt-3 border-t border-[#EDF0EC] flex items-center justify-between">
-                  <div>
-                    <div className="text-[10px] font-bold text-[#0D2B1A]">
-                      {TESTIMONIALS[branches <= 5 ? 0 : branches <= 25 ? 1 : 2].role}
-                    </div>
-                    <div className="text-[9px] text-[#5C7A68] mt-0.5">
-                      {TESTIMONIALS[branches <= 5 ? 0 : branches <= 25 ? 1 : 2].org}
-                    </div>
-                  </div>
-                  <span className="text-[8px] font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
-                    {TESTIMONIALS[branches <= 5 ? 0 : branches <= 25 ? 1 : 2].outcome}
-                  </span>
-                </div>
               </div>
 
               {/* Value Recovery Chart */}
@@ -1337,7 +1293,7 @@ export default function HomePage() {
           </h2>
           
           <p className="text-sm text-white/70 leading-relaxed mt-6 max-w-[500px] mx-auto">
-            Join early adopters recovering lakhs in written-off inventory. Start your VIALA implementation in under 14 days.
+            Explore how an expiry-aware inventory workflow could help your pharmacy team.
           </p>
 
           <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center items-center">

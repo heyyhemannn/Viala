@@ -189,12 +189,13 @@ export default function AboutPage() {
           style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(5,150,105,0.4) 0%, transparent 65%)', filter: 'blur(70px)' }} />
         
         <div className="container-tight relative z-10">
+          <p className="mb-6 text-center text-sm text-white">Illustrative network scenario. The figures are hypothetical examples.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             {[
-              { label: "Capital Recovered", value: "₹4.19M" },
-              { label: "Active Cities", value: "8+" },
-              { label: "Rescue Network Partners", value: "45+" },
-              { label: "Waste Reduction", value: "92%" }
+              { label: "Example recovery", value: "₹4.19M" },
+              { label: "Example city coverage", value: "8+" },
+              { label: "Example partner count", value: "45+" },
+              { label: "Example waste reduction", value: "92%" }
             ].map((stat, idx) => (
               <div key={idx} className="p-4">
                 <div className="text-3xl md:text-5xl font-black text-emerald-400 mb-2 font-mono">

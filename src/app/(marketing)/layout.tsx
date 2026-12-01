@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
+import { useAuth } from '@/components/providers/auth-provider';
 
 const NAV_LINKS = [
   { label: 'Home', href: '/' },
@@ -15,6 +16,26 @@ const NAV_LINKS = [
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+  const { user, status, identityVerified, authError, signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    setLogoutError(null);
+    try {
+      const res = await signOut();
+      if (res?.error) {
+        setLogoutError('Unable to sign out cleanly. Please try again.');
+      } else if (!res?.superseded) {
+        setMenuOpen(false);
+      }
+    } catch {
+      setLogoutError('Unable to sign out cleanly. Please try again.');
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -80,13 +101,39 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
 
           {/* Right Actions — desktop */}
           <div className="hidden lg:flex items-center gap-3">
-            <Link
-              href="/login"
-              className="text-sm font-semibold px-4 py-2.5 min-h-[44px] rounded-lg transition-colors flex items-center"
-              style={{ color: '#404040' }}
-            >
-              Sign in
-            </Link>
+            {status === 'authenticated' && identityVerified && user ? (
+              <div className="flex items-center gap-2">
+                <span
+                  className="text-xs font-medium px-3 py-1.5 rounded-full border max-w-[200px] truncate"
+                  style={{ color: '#0D2B1A', background: '#ECFDF5', borderColor: '#A7F3D0' }}
+                  title={user.email}
+                >
+                  {user.full_name || user.email}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  disabled={signingOut}
+                  className="text-sm font-semibold px-4 py-2.5 min-h-[44px] rounded-lg transition-colors flex items-center cursor-pointer disabled:opacity-60"
+                  style={{ color: '#404040', background: '#F2F0ED' }}
+                >
+                  {signingOut ? 'Signing out...' : 'Sign out'}
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="text-sm font-semibold px-4 py-2.5 min-h-[44px] rounded-lg transition-colors flex items-center"
+                style={{ color: '#404040' }}
+              >
+                Sign in
+              </Link>
+            )}
+            {(logoutError || (status === 'authenticated' && authError)) && (
+              <span className="text-xs text-red-600" role="alert">
+                {logoutError || authError}
+              </span>
+            )}
             <Link
               href="/get-started"
               className="text-sm font-semibold px-5 py-2.5 min-h-[44px] rounded-[10px] transition-all flex items-center"
@@ -177,14 +224,39 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
               <div className="my-2 h-px" style={{ background: '#E4E0D9' }} />
 
               {/* CTA buttons stacked */}
-              <Link
-                href="/login"
-                onClick={closeMenu}
-                className="px-4 py-3 min-h-[44px] text-base font-semibold rounded-xl text-center transition-colors flex items-center justify-center"
-                style={{ color: '#404040', background: '#F2F0ED' }}
-              >
-                Sign in
-              </Link>
+              {status === 'authenticated' && identityVerified && user ? (
+                <div className="flex flex-col gap-2">
+                  <div
+                    className="px-4 py-2 text-xs font-medium rounded-lg text-center truncate"
+                    style={{ color: '#0D2B1A', background: '#ECFDF5' }}
+                  >
+                    {user.full_name || user.email}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    disabled={signingOut}
+                    className="px-4 py-3 min-h-[44px] text-base font-semibold rounded-xl text-center transition-colors flex items-center justify-center cursor-pointer disabled:opacity-60"
+                    style={{ color: '#404040', background: '#F2F0ED' }}
+                  >
+                    {signingOut ? 'Signing out...' : 'Sign out'}
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={closeMenu}
+                  className="px-4 py-3 min-h-[44px] text-base font-semibold rounded-xl text-center transition-colors flex items-center justify-center"
+                  style={{ color: '#404040', background: '#F2F0ED' }}
+                >
+                  Sign in
+                </Link>
+              )}
+              {(logoutError || (status === 'authenticated' && authError)) && (
+                <span className="text-center text-xs text-red-600" role="alert">
+                  {logoutError || authError}
+                </span>
+              )}
               <Link
                 href="/get-started"
                 onClick={closeMenu}

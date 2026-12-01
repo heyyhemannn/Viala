@@ -71,7 +71,7 @@ export default function ImpactPage() {
   const [inventoryValue, setInventoryValue] = useState(5000000); // 50 Lakhs default
 
   const estimatedAnnualWaste = inventoryValue * 0.055 * locations * 12; // 5.5% annual average waste
-  const potentialRecoveryValue = estimatedAnnualWaste * 0.82; // 82% recovery rate
+  const potentialRecoveryValue = estimatedAnnualWaste * 0.82; // Illustrative recovery assumption
 
   const pathways = [
     {
@@ -140,7 +140,7 @@ export default function ImpactPage() {
       <section className="pt-36 pb-20 bg-white border-b border-[#D9DDD5] relative overflow-hidden">
         <div className="container-tight max-w-[800px] mx-auto px-6 text-center">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#059669] bg-emerald-50 px-3.5 py-1 rounded-full border border-emerald-100/50 font-mono mb-6">
-            Real-World Impact
+            Illustrative Impact
           </span>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-[#0D2B1A] leading-[1.05] tracking-tight">
             Every medicine recovered creates value<br />
@@ -335,7 +335,7 @@ export default function ImpactPage() {
             Impact Beyond Inventory
           </h2>
           <p className="mt-3 text-sm text-[#5C7A68] max-w-[560px] mx-auto leading-relaxed">
-            How VIALA transforms pharmaceutical supply chains across financial, operational, clinical, and environmental vectors.
+            These example figures illustrate possible financial, operational, clinical and environmental outcomes. They are hypothetical and describe no measured customer results.
           </p>
 
           <div className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
@@ -353,7 +353,7 @@ export default function ImpactPage() {
               </div>
               <div className="grid grid-cols-3 gap-2 border-t pt-4 border-[#F7F6F3]">
                 <div>
-                  <span className="text-[8px] font-mono font-bold text-[#5C7A68] uppercase tracking-wider block">Avg. Recovery</span>
+                  <span className="text-[8px] font-mono font-bold text-[#5C7A68] uppercase tracking-wider block">Example recovery</span>
                   <span className="text-base font-mono font-black text-[#059669]">82%</span>
                 </div>
                 <div>
@@ -550,7 +550,7 @@ export default function ImpactPage() {
               </div>
 
               <div className="mt-6 text-xs text-[#5C7A68] leading-relaxed max-w-[280px]">
-                Closing the loop on unused inventory yields an average network utilization rate of <span className="text-[#059669] font-bold">82%</span>.
+                This model uses a hypothetical network utilization rate of <span className="text-[#059669] font-bold">82%</span>.
               </div>
             </div>
 
@@ -718,7 +718,7 @@ export default function ImpactPage() {
             Illustrative Recovery Scenarios
           </h2>
           <p className="mt-3 text-sm text-[#5C7A68] max-w-[560px] mx-auto leading-relaxed">
-            Hypothetical scenario structures reflecting value salvage across pharmacy retail and clinical procurement.
+            These hypothetical scenarios use illustrative recovery figures for pharmacy retail and clinical procurement.
           </p>
 
           <div className="mt-16 grid grid-cols-1 lg:grid-cols-2 gap-8 text-left">
@@ -872,7 +872,7 @@ export default function ImpactPage() {
                 Conversion Audit
               </span>
               <h3 className="text-2xl sm:text-3xl font-black mb-2 text-white">Calculate Your Recovery ROI</h3>
-              <p className="text-xs text-white/70">Project VIALA write-off savings for your clinical network.</p>
+              <p className="text-xs text-white/70">Explore hypothetical write-off savings based on the inputs and example assumptions.</p>
             </div>
             
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -918,11 +918,11 @@ export default function ImpactPage() {
                     <span className="text-2xl font-mono font-black text-white">₹{(potentialRecoveryValue/100000).toFixed(1)} Lakhs</span>
                   </div>
                   <div>
-                    <span className="text-[8px] font-mono font-bold text-[#34D399] uppercase tracking-wider block">Waste Reduction Rate</span>
+                    <span className="text-[8px] font-mono font-bold text-[#34D399] uppercase tracking-wider block">Example waste reduction</span>
                     <span className="text-2xl font-mono font-black text-white">~91%</span>
                   </div>
                   <div>
-                    <span className="text-[8px] font-mono font-bold text-[#34D399] uppercase tracking-wider block">Projected ROI</span>
+                    <span className="text-[8px] font-mono font-bold text-[#34D399] uppercase tracking-wider block">Illustrative ROI</span>
                     <span className="text-2xl font-mono font-black text-[#34D399]">8x - 12x</span>
                   </div>
                 </div>
@@ -940,13 +940,6 @@ export default function ImpactPage() {
       <section className="py-28 bg-[#0B4D2E] text-white relative overflow-hidden text-center font-jakarta">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-emerald-900/40 via-[#0D2B1A] to-[#0D2B1A] pointer-events-none" />
         
-        {/* Properly aligned, very subtle glowing watermark statistics in background */}
-        <div className="absolute top-8 left-8 opacity-[0.03] select-none font-black text-5xl sm:text-6xl md:text-7xl font-mono tracking-tighter text-white pointer-events-none hidden lg:block">
-          82% Circular
-        </div>
-        <div className="absolute bottom-8 right-8 opacity-[0.03] select-none font-black text-5xl sm:text-6xl md:text-7xl font-mono tracking-tighter text-white pointer-events-none hidden lg:block">
-          94% Saved
-        </div>
 
         <div className="container-tight relative z-10 max-w-[660px] mx-auto px-6">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#34D399] bg-white/5 px-3 py-1 rounded-full border border-white/10 font-mono mb-6">

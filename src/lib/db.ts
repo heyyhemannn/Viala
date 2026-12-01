@@ -134,9 +134,16 @@ const DEFAULT_USER_PROFILES = [
   }
 ];
 
+function assertMockDbAllowed(): void {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Mock database (src/lib/db.ts) is disabled in production.');
+  }
+}
+
 // In-memory global store for Node.js (Server components and API routes)
 // LocalStorage store for client components
 function getDb(): any {
+  assertMockDbAllowed();
   if (typeof window === 'undefined') {
     const g = global as any;
     if (!g._viala_mock_db) {
@@ -174,6 +181,7 @@ function getDb(): any {
 }
 
 function saveDb(dbData: any) {
+  assertMockDbAllowed();
   if (typeof window === 'undefined') {
     const g = global as any;
     g._viala_mock_db = dbData;
@@ -531,8 +539,14 @@ class MockChannel {
 
 // Exported client (Rebranded standard mock DB client)
 export const db = {
-  from: (tableName: string) => new MockQueryBuilder(tableName),
-  channel: (channelName: string) => new MockChannel(channelName),
+  from: (tableName: string) => {
+    assertMockDbAllowed();
+    return new MockQueryBuilder(tableName);
+  },
+  channel: (channelName: string) => {
+    assertMockDbAllowed();
+    return new MockChannel(channelName);
+  },
   removeChannel: (channel: any) => {
     if (channel && channel._listener) {
       realtimeListeners.delete(channel._listener);
@@ -541,92 +555,7 @@ export const db = {
   realtime: {
     isConnected: () => true
   },
-  auth: {
-    admin: {
-      listUsers: async () => {
-        const dbData = getDb();
-        const users = dbData.user_profiles.map((u: any) => ({
-          id: u.id,
-          email: u.email,
-          user_metadata: { role: u.role, name: u.name },
-          last_sign_in_at: u.last_login || new Date().toISOString()
-        }));
-        return { data: { users }, error: null };
-      }
-    },
-    signInWithPassword: async ({ email, password }: any) => {
-      const dbData = getDb();
-      const user = dbData.user_profiles.find((u: any) => u.email === email);
-      if (user && password === 'demo123') {
-        const session = {
-          user: {
-            id: user.id,
-            email: user.email,
-            user_metadata: { role: user.role }
-          },
-          expires_at: Math.floor(Date.now() / 1000) + 3600
-        };
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('viala_session', JSON.stringify(session));
-        }
-        return { data: { user: session.user, session }, error: null };
-      }
-      return { data: { user: null, session: null }, error: { message: 'Invalid login credentials' } };
-    },
-    signUp: async ({ email, password, options }: any) => {
-      const dbData = getDb();
-      const existing = dbData.user_profiles.find((u: any) => u.email === email);
-      if (existing) {
-        return { data: { user: null, session: null }, error: { message: 'User already exists' } };
-      }
-      const newUser = {
-        id: `user-${Math.random().toString(36).substr(2, 9)}`,
-        email,
-        name: options?.data?.name || email.split('@')[0],
-        role: options?.data?.role || 'pharmacist',
-        pharmacy_id: options?.data?.pharmacy_id || 'pharm-1',
-        is_active: true,
-        created_at: new Date().toISOString(),
-        last_login: new Date().toISOString()
-      };
-      dbData.user_profiles.push(newUser);
-      saveDb(dbData);
-      
-      const session = {
-        user: {
-          id: newUser.id,
-          email: newUser.email,
-          user_metadata: { role: newUser.role }
-        },
-        expires_at: Math.floor(Date.now() / 1000) + 3600
-      };
-      return { data: { user: session.user, session }, error: null };
-    },
-    signOut: async () => {
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('viala_session');
-      }
-      return { error: null };
-    },
-    getSession: async () => {
-      if (typeof window !== 'undefined') {
-        const sessionStr = localStorage.getItem('viala_session');
-        if (sessionStr) {
-          return { data: { session: JSON.parse(sessionStr) }, error: null };
-        }
-      }
-      return { data: { session: null }, error: null };
-    },
-    onAuthStateChange: (callback: any) => {
-      return {
-        data: {
-          subscription: {
-            unsubscribe: () => {}
-          }
-        }
-      };
-    }
-  }
+
 };
 
 export const dbML = db;

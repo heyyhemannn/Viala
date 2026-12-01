@@ -224,7 +224,7 @@ export default function PlatformPage() {
           {/* Copy block */}
           <div className="lg:col-span-7 space-y-6">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#059669] bg-[#ECFDF5] px-3 py-1 rounded-full border border-emerald-100">
-              Medicine Lifecycle Intelligence
+              Illustrative product walkthrough
             </span>
             <h1 className="text-3xl sm:text-5xl font-black text-[#0D2B1A] leading-[1.1] tracking-tight">
               One Intelligence Layer.<br />
@@ -232,7 +232,7 @@ export default function PlatformPage() {
               <span className="text-[#059669]">Zero Waste Blindspots.</span>
             </h1>
             <p className="text-base text-[#5C7A68] leading-relaxed max-w-[580px]">
-              VIALA is the intelligence layer that sits above your existing software to continuously flag expiry risk and automatically identify the highest-value, most responsible outcome for every medicine before it is lost.
+              This concept shows how an expiry-risk workflow could help pharmacy teams compare possible actions. The sample records, actions and financial figures are illustrative.
             </p>
             
             <div className="flex flex-wrap gap-x-6 gap-y-2.5 pt-4 text-xs font-mono font-bold text-[#5C7A68] uppercase tracking-wider">
@@ -497,13 +497,9 @@ export default function PlatformPage() {
                   <span className="text-[8px] text-[#5C7A68] uppercase block">PRESERVED MARGIN VALUE</span>
                   <span className="text-sm font-black text-[#059669] font-mono">{current.mockUi.metric}</span>
                 </div>
-                <button
-                  className="px-4 py-2 text-white font-bold text-xs rounded-xl shadow-md transition-all hover:scale-[1.01]"
-                  style={{ background: current.accent }}
-                  onClick={() => alert(`Simulated: ${current.mockUi.actionLabel} completed.`)}
-                >
-                  {current.mockUi.actionLabel}
-                </button>
+                <span className="px-4 py-2 rounded-xl border border-current text-xs font-semibold" style={{ color: current.accent }}>
+                  Example action: {current.mockUi.actionLabel}
+                </span>
               </div>
 
             </div>

@@ -18,7 +18,7 @@ const POSTS = [
   {
     slug: 'vendor-return-automation',
     category: 'Product',
-    title: 'Automating Vendor Returns: From 4 Weeks to 48 Hours',
+    title: 'Exploring Automation in Vendor Returns',
     excerpt: "Manual vendor return claims are error-prone and slow. See how VIALA's automated filing system recovers credits that would otherwise be left on the table.",
     author: 'Product Team',
     date: 'June 8, 2026',
@@ -52,7 +52,7 @@ const POSTS = [
     slug: 'roi-pharma-ai',
     category: 'Business',
     title: "Calculating ROI for AI-Driven Inventory: A CFO's Guide",
-    excerpt: 'A practical framework for finance leaders evaluating intelligent inventory platforms — with real numbers from VIALA customer deployments.',
+    excerpt: 'A practical framework for finance leaders evaluating intelligent inventory platforms — using hypothetical recovery and cost assumptions.',
     author: 'VIALA Research',
     date: 'May 22, 2026',
     readTime: '10 min',

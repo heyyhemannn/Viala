@@ -50,14 +50,17 @@
   - Verified session refresh and cookie propagation in Next.js 16 `src/proxy.ts`.
   - Removal of legacy authentication (`src/lib/auth.ts`, `src/lib/demo-auth.ts`, `ProductionAuthProvider`, `/api/auth/*`) and metadata-based authorisation.
   - Authentication must not grant operational permissions before Phase 2.
-- **Package 1E — Mock-Data Isolation Gates:**
-  - Complete operational mock-data isolation (`src/lib/db.ts` disconnected from operational API routes).
-  - Approved CSP origin configuration.
+- **Package 1E — Mock-Data Isolation Gates (Implemented — Pending Independent Review):**
+  - See the [Package 1E report](./PACKAGE_1E.md) for mock-data disposition, the API boundary, CSP origin decisions, and remaining verification gates.
+  - The shared production layout no longer mounts operational prototype providers. The reserved development diagnostic validates public configuration without requesting data, and the marketing navigation uses the existing authenticated sign-out controller.
+  - Operational and chat routes fail closed. Live sign-out and post-logout behaviour remain outstanding until verified with separate authorisation.
 - **Package 1F — Engineering Quality, Testing & CI Gates:**
   - Portable, repository-relative regression test configuration and permanent test execution commands.
   - ESLint and Jest tooling remediation.
   - Reproducible font loading, successful production `next build`, and actual Next.js framework-level `server-only` negative import test.
   - Dependency security assessment and CI integration (`.github/workflows/ci.yml`).
+  - Outstanding live auth verification carried forward from 1D-S: `S07` (actual session refresh), `S09` (live sign-out), `S10` (post-logout protection), and extended `S11` (authenticated/refresh cache verification).
+  - **Mandatory auth integration gate (1E-R02):** With an existing Supabase SDK session, reproduce a transient identity-verification failure and verify a safe logout or session recovery from controller status `error` in both desktop and mobile navigation. Cover returned and thrown logout failures. Prove actual session termination and denial of post-logout access without fabricating an authenticated identity or granting operational permissions.
 - **Mandatory Pre-Public-Launch Gates:**
   - Verified distributed abuse prevention for the public demo endpoint (`/api/book-demo`).
   - Verified streaming or upstream request-body size enforcement (beyond post-read 16 KB validation).

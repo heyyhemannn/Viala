@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import {
@@ -47,7 +47,7 @@ export default function PricingPage() {
 
   // Calculate live results
   const annualLoss = locations * monthlyValue * 12 * (lossPercent / 100);
-  const projectedRecovery = annualLoss * 0.82; // Viala recovers 82%
+  const projectedRecovery = annualLoss * 0.82; // Illustrative recovery assumption
   
   // Tiered subscription cost logic for ROI calculations
   const perLocCost = locations <= 5 ? 10000 : locations <= 50 ? 8000 : 6000;
@@ -201,7 +201,7 @@ export default function PricingPage() {
                 <div className="flex justify-between items-center">
                   <span className="text-xs font-mono font-bold text-[#5C7A68] uppercase tracking-wider">Starter</span>
                   <span className="text-[9px] font-bold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] px-2.5 py-0.5 rounded-full">
-                    6× Expected ROI
+                    6× illustrative ROI
                   </span>
                 </div>
                 <div>
@@ -239,7 +239,7 @@ export default function PricingPage() {
                 <div className="flex justify-between items-center">
                   <span className="text-xs font-mono font-bold text-[#34D399] uppercase tracking-wider">Growth</span>
                   <span className="text-[9px] font-bold bg-[#059669] text-white border border-[#34D399]/40 px-2.5 py-0.5 rounded-full">
-                    10× Expected ROI
+                    10× illustrative ROI
                   </span>
                 </div>
                 <div>
@@ -278,7 +278,7 @@ export default function PricingPage() {
                 <div className="flex justify-between items-center">
                   <span className="text-xs font-mono font-bold text-[#5C7A68] uppercase tracking-wider">Enterprise</span>
                   <span className="text-[9px] font-bold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] px-2.5 py-0.5 rounded-full">
-                    12× Expected ROI
+                    12× illustrative ROI
                   </span>
                 </div>
                 <div>
@@ -320,7 +320,7 @@ export default function PricingPage() {
               Calculate Your Recovery Potential
             </h2>
             <p className="mt-3 text-sm text-[#5C7A68] leading-relaxed">
-              Estimate how much value may be hidden inside your existing inventory operations.
+              Explore an illustrative estimate using the inputs below.
             </p>
           </div>
 
@@ -415,16 +415,16 @@ export default function PricingPage() {
               <div className="md:col-span-5 bg-white border border-[#D9DDD5] rounded-2xl p-6 shadow-sm space-y-6 text-left">
                 
                 <div>
-                  <span className="text-[9px] font-mono font-bold text-[#5C7A68] uppercase block">PROJECTED ANNUAL RECOVERY</span>
+                  <span className="text-[9px] font-mono font-bold text-[#5C7A68] uppercase block">ILLUSTRATIVE ANNUAL RECOVERY</span>
                   <div className="text-3xl font-black text-[#0D2B1A] mt-1 tracking-tight">
                     {formatCurrency(projectedRecovery)}
                   </div>
-                  <span className="text-[9px] text-[#5C7A68] block mt-1">Based on VIALA&apos;s 82% average recovery rate.</span>
+                  <span className="text-[9px] text-[#5C7A68] block mt-1">Uses an assumed 82% recovery rate for illustration.</span>
                 </div>
 
                 <div className="border-t border-[#F0EFEA] pt-4 grid grid-cols-2 gap-4">
                   <div>
-                    <span className="text-[8px] font-mono font-bold text-[#5C7A68] uppercase block">Expected ROI</span>
+                    <span className="text-[8px] font-mono font-bold text-[#5C7A68] uppercase block">Illustrative ROI</span>
                     <span className="text-lg font-black text-[#059669]">{expectedRoiVal.toFixed(1)}x</span>
                   </div>
                   <div>
@@ -446,17 +446,17 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* ─── SECTION 4: PROVEN RESULTS ─── */}
+      {/* ─── SECTION 4: ILLUSTRATIVE ROI SCENARIOS ─── */}
       <section id="outcomes" className="py-24 bg-[#FAF9F6] border-b border-[#D9DDD5]">
         <div className="container-tight max-w-[1000px] mx-auto px-6 text-center">
           
           <div className="max-w-[620px] mx-auto mb-16">
-            <span className="text-[10px] font-mono font-bold text-[#5C7A68] uppercase tracking-[0.2em] block mb-2 font-mono">Performance Audits</span>
+            <span className="text-[10px] font-mono font-bold text-[#5C7A68] uppercase tracking-[0.2em] block mb-2 font-mono">Hypothetical examples</span>
             <h2 className="text-3xl font-extrabold tracking-tight text-[#0D2B1A]">
-              Recovery Outcomes Across Healthcare Networks
+              Illustrative ROI Scenarios
             </h2>
             <p className="mt-3 text-sm text-[#5C7A68] leading-relaxed">
-              Verified ROI records compiled from operational assessments across healthcare organizations.
+              These hypothetical scenarios are for illustration only. They do not represent actual customer results, verified financial recoveries or guaranteed returns.
             </p>
           </div>
 
@@ -465,10 +465,10 @@ export default function PricingPage() {
               { locs: '10 Locations', recovery: '₹29 Lakhs', roi: '9.4x ROI', label: 'Retail Chain' },
               { locs: '34 Locations', recovery: '₹78 Lakhs', roi: '12x ROI', label: 'Pharmacy Network' },
               { locs: '1,200 Beds', recovery: '₹1.2 Crore', roi: '11x ROI', label: 'Hospital Group' }
-            ].map((res, idx) => (
-              <div key={idx} className="bg-white border border-[#D9DDD5] rounded-2xl p-6 sm:p-8 text-left shadow-sm hover:border-[#059669]/20 transition-all duration-200">
+            ].map((res) => (
+              <div key={res.label} className="bg-white border border-[#D9DDD5] rounded-2xl p-6 sm:p-8 text-left shadow-sm hover:border-[#059669]/20 transition-all duration-200">
                 <div className="flex justify-between items-center text-[10px] font-mono font-bold text-[#059669] uppercase tracking-wider mb-4">
-                  <span>Audit Case 0{idx + 1}</span>
+                  <span>Hypothetical scenario</span>
                   <span className="text-gray-400">{res.label}</span>
                 </div>
                 <div className="space-y-4">
@@ -477,11 +477,11 @@ export default function PricingPage() {
                     <span className="text-lg font-black text-[#0D2B1A]">{res.locs}</span>
                   </div>
                   <div>
-                    <span className="text-[8px] font-mono font-bold text-[#5C7A68] uppercase block">Verified Recovery</span>
+                    <span className="text-[8px] font-mono font-bold text-[#5C7A68] uppercase block">Illustrative recovery</span>
                     <span className="text-2xl font-black text-[#059669] tracking-tight">{res.recovery}</span>
                   </div>
                   <div className="border-t border-[#F0EFEA] pt-3 flex justify-between items-center text-xs font-bold text-[#0D2B1A]">
-                    <span>Expected ROI:</span>
+                    <span>Illustrative ROI</span>
                     <span className="text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-100">{res.roi}</span>
                   </div>
                 </div>

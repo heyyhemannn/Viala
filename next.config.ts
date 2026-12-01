@@ -24,12 +24,18 @@ function getConfiguredSupabaseOrigin(): string | null {
   return new URL(rawUrl).origin;
 }
 
+const isProduction = process.env.NODE_ENV === "production";
 const supabaseOrigin = getConfiguredSupabaseOrigin();
+
+const scriptSrcDirectives = [
+  "'self'",
+  "'unsafe-inline'",
+  ...(isProduction ? [] : ["'unsafe-eval'"]),
+].join(" ");
+
 const connectSrcOrigins = [
   "'self'",
   ...(supabaseOrigin ? [supabaseOrigin] : []),
-  "https://generativelanguage.googleapis.com",
-  "https://api.openai.com",
 ].join(" ");
 
 const nextConfig: NextConfig = {
@@ -38,38 +44,42 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: '/(.*)',
+        source: "/(.*)",
         headers: [
           {
-            key: 'Content-Security-Policy',
+            key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://apis.google.com",
-              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              "img-src 'self' data: blob: https://lh3.googleusercontent.com",
-              "font-src 'self' data: https://fonts.gstatic.com",
+              `script-src ${scriptSrcDirectives}`,
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: blob:",
+              "font-src 'self' data:",
               "media-src 'self' data: blob:",
               `connect-src ${connectSrcOrigins}`,
               "worker-src 'self' blob:",
               "frame-src 'self'",
-            ].join('; ')
+              "frame-ancestors 'self'",
+              "object-src 'none'",
+              "base-uri 'self'",
+              "form-action 'self'",
+            ].join("; "),
           },
           {
-            key: 'X-Frame-Options',
-            value: 'SAMEORIGIN'
+            key: "X-Frame-Options",
+            value: "SAMEORIGIN",
           },
           {
-            key: 'X-Content-Type-Options',
-            value: 'nosniff'
+            key: "X-Content-Type-Options",
+            value: "nosniff",
           },
           {
-            key: 'Referrer-Policy',
-            value: 'strict-origin-when-cross-origin'
-          }
-        ]
-      }
-    ]
-  }
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
