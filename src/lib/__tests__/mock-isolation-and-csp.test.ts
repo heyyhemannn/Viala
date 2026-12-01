@@ -109,12 +109,14 @@ test("1E.10: App Router entries cannot reach prototype fixtures, legacy auth, or
   assert.equal(read.error, undefined);
   const config = ts.parseJsonConfigFileContent(read.config, ts.sys, root);
   assert.deepEqual(config.errors, []);
+  const detachedPrototypes = JSON.parse(fs.readFileSync(path.join(root, "scripts/prototype-lint-exclusions.json"), "utf8")) as string[];
   const prohibited = new Set([
     "src/lib/db.ts", "src/lib/demo-alerts.ts", "src/lib/gemini.ts",
     "src/lib/auth.ts", "src/lib/demo-auth.ts",
     "src/components/layout/app-layout.tsx", "src/components/ui/demo-controls.tsx",
     "src/components/ui/viala-chatbot.tsx", "src/hooks/use-pharmacy-chat.ts",
     "src/components/providers/production-auth-provider.tsx",
+    ...detachedPrototypes,
   ]);
   const prohibitedPackages = /^(@google\/generative-ai|@ai-sdk\/openai|ai|openai|jsonwebtoken)(\/|$)/;
   const appEntries = ts.sys.readDirectory(path.join(root, "src/app"), [".ts", ".tsx"],
@@ -250,7 +252,7 @@ test("1E.8: evaluated CSP preserves only approved origins and separates producti
   }
 });
 
-test("1E.6: marketing navigation offers logout only for a verified account and sanitises failures", async () => {
+test("1E.6: marketing navigation hides unverified identity and offers safe desktop and mobile session termination", async () => {
   const moduleLoader = Module as unknown as { _load: typeof originalLoad };
   const previousLoad = moduleLoader._load;
   let authStatus = "authenticated";
@@ -274,6 +276,7 @@ test("1E.6: marketing navigation offers logout only for a verified account and s
     if (request === "@/components/providers/auth-provider") {
       return { useAuth: () => ({
         status: authStatus,
+        isConfigured: authStatus !== "unconfigured",
         identityVerified: authStatus === "authenticated",
         user: authStatus === "authenticated" ? { email: "user@example.test" } : null,
         authError: null,
@@ -316,6 +319,30 @@ test("1E.6: marketing navigation offers logout only for a verified account and s
     authStatus = "unauthenticated";
     assert.equal(logout(), undefined);
     assert.equal(render().some(node => node.props.role === "alert"), false);
+    authStatus = "error";
+    signOutError = "raw-provider-detail";
+    const recovery = () => render().filter(node => node.type === "button" && node.props.children === "End session");
+    assert.equal(recovery().length, 1);
+    assert.doesNotMatch(JSON.stringify(render()), /user@example.test/);
+    await recovery()[0].props.onClick?.();
+    assert.match(JSON.stringify(render().filter(node => node.props.role === "alert")), /Unable to sign out cleanly/);
+    states[1] = true; // Open mobile navigation in the hook-based renderer.
+    assert.equal(recovery().length, 2);
+    throwOnSignOut = true;
+    await recovery()[1].props.onClick?.();
+    assert.doesNotMatch(JSON.stringify(render()), /raw-provider-detail/);
+    assert.equal(recovery().length, 2);
+    throwOnSignOut = false;
+    signOutError = undefined;
+    await recovery()[1].props.onClick?.();
+    authStatus = "unauthenticated";
+    assert.equal(recovery().length, 0);
+    assert.equal(states[1], false);
+    for (const status of ["loading", "unconfigured"]) {
+      authStatus = status;
+      assert.equal(recovery().length, 0);
+      assert.equal(logout(), undefined);
+    }
   } finally {
     moduleLoader._load = previousLoad;
   }

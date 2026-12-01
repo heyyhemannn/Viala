@@ -18,7 +18,10 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
   const [menuOpen, setMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
-  const { user, status, identityVerified, authError, signOut } = useAuth();
+  const { user, status, identityVerified, isConfigured, authError, signOut } = useAuth();
+  const account = status === 'authenticated' && identityVerified ? user : null;
+  const canRecoverSession = status === 'error' && isConfigured;
+  const endSessionLabel = signingOut ? 'Signing out...' : account ? 'Sign out' : 'End session';
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -101,15 +104,15 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
 
           {/* Right Actions — desktop */}
           <div className="hidden lg:flex items-center gap-3">
-            {status === 'authenticated' && identityVerified && user ? (
+            {account || canRecoverSession ? (
               <div className="flex items-center gap-2">
-                <span
+                {account && <span
                   className="text-xs font-medium px-3 py-1.5 rounded-full border max-w-[200px] truncate"
                   style={{ color: '#0D2B1A', background: '#ECFDF5', borderColor: '#A7F3D0' }}
-                  title={user.email}
+                  title={account.email}
                 >
-                  {user.full_name || user.email}
-                </span>
+                  {account.full_name || account.email}
+                </span>}
                 <button
                   type="button"
                   onClick={handleSignOut}
@@ -117,7 +120,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                   className="text-sm font-semibold px-4 py-2.5 min-h-[44px] rounded-lg transition-colors flex items-center cursor-pointer disabled:opacity-60"
                   style={{ color: '#404040', background: '#F2F0ED' }}
                 >
-                  {signingOut ? 'Signing out...' : 'Sign out'}
+                  {endSessionLabel}
                 </button>
               </div>
             ) : (
@@ -129,9 +132,9 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                 Sign in
               </Link>
             )}
-            {(logoutError || (status === 'authenticated' && authError)) && (
+            {(logoutError || (account && authError) || canRecoverSession) && (
               <span className="text-xs text-red-600" role="alert">
-                {logoutError || authError}
+                {logoutError || (canRecoverSession ? 'Unable to verify your session.' : authError)}
               </span>
             )}
             <Link
@@ -224,14 +227,14 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
               <div className="my-2 h-px" style={{ background: '#E4E0D9' }} />
 
               {/* CTA buttons stacked */}
-              {status === 'authenticated' && identityVerified && user ? (
+              {account || canRecoverSession ? (
                 <div className="flex flex-col gap-2">
-                  <div
+                  {account && <div
                     className="px-4 py-2 text-xs font-medium rounded-lg text-center truncate"
                     style={{ color: '#0D2B1A', background: '#ECFDF5' }}
                   >
-                    {user.full_name || user.email}
-                  </div>
+                    {account.full_name || account.email}
+                  </div>}
                   <button
                     type="button"
                     onClick={handleSignOut}
@@ -239,7 +242,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                     className="px-4 py-3 min-h-[44px] text-base font-semibold rounded-xl text-center transition-colors flex items-center justify-center cursor-pointer disabled:opacity-60"
                     style={{ color: '#404040', background: '#F2F0ED' }}
                   >
-                    {signingOut ? 'Signing out...' : 'Sign out'}
+                    {endSessionLabel}
                   </button>
                 </div>
               ) : (
@@ -252,9 +255,9 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                   Sign in
                 </Link>
               )}
-              {(logoutError || (status === 'authenticated' && authError)) && (
+              {(logoutError || (account && authError) || canRecoverSession) && (
                 <span className="text-center text-xs text-red-600" role="alert">
-                  {logoutError || authError}
+                  {logoutError || (canRecoverSession ? 'Unable to verify your session.' : authError)}
                 </span>
               )}
               <Link

@@ -1,5 +1,3 @@
-const path = require('path');
-
 /** @type {import('eslint').Rule.RuleModule} */
 module.exports = {
   meta: {
@@ -16,7 +14,7 @@ module.exports = {
 
   create(context) {
     const filename = context.getFilename();
-    const isPageFile = /(\/|\\)app(\/|\\)(.*?)(\/|\\)page\.(js|jsx|ts|tsx)$/.test(filename);
+    const isPageFile = /(?:^|[\/\\])app[\/\\](?:.*[\/\\])?page\.(js|jsx|ts|tsx)$/.test(filename);
     
     if (!isPageFile) {
       return {}; // Not a page file, skip

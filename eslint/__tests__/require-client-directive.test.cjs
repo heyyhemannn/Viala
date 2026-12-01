@@ -1,5 +1,5 @@
 const { RuleTester } = require('eslint');
-const rule = require('../plugins/require-client-directive');
+const rule = require('../plugins/require-client-directive.cjs');
 
 const ruleTester = new RuleTester({
   parserOptions: {

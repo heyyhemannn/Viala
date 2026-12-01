@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Briefcase, Mail, Send, Sparkles, MapPin, ArrowRight } from 'lucide-react';
+import { Briefcase, Mail, Sparkles, ArrowRight } from 'lucide-react';
 
 export default function CareersPage() {
   return (
@@ -35,7 +35,7 @@ export default function CareersPage() {
                 No Active Openings Right Now
               </h2>
               <p className="text-sm text-[#6B7280] leading-relaxed max-w-md mx-auto mb-8">
-                We don't have any active job openings at the moment. However, we're always looking for exceptional minds to join our talent pool for future roles.
+                We don&apos;t have any active job openings at the moment. However, we&apos;re always looking for exceptional minds to join our talent pool for future roles.
               </p>
               
               <div className="h-px bg-[#E8E5DF] w-full my-8" />

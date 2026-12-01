@@ -1,5 +1,5 @@
 import { BookOpen, Code2, Terminal, Puzzle, ShieldCheck, Zap, GitBranch, ArrowRight, ExternalLink } from 'lucide-react';
-import Link from 'next/link';
+
 
 const SECTIONS = [
   {

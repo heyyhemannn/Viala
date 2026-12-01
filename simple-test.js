@@ -30,7 +30,7 @@ async function testAPI(path, method = 'GET', body = null) {
             data: jsonData,
             success: res.statusCode >= 200 && res.statusCode < 300
           });
-        } catch (parseError) {
+        } catch {
           // If JSON parsing fails, return raw data
           resolve({ 
             status: res.statusCode, 

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Shield, Mail, FileText, ArrowRight, CheckCircle, Clock } from 'lucide-react';
+import { Shield, ArrowRight, CheckCircle, Clock } from 'lucide-react';
 
 const SECTIONS = [
   { id: 'who-we-are', title: '1. Who We Are' },
@@ -132,7 +132,7 @@ export default function PrivacyPolicyPage() {
                     1. Who We Are
                   </h2>
                   <p className="text-sm text-[#4B5563]">
-                    VIALA Technologies Pvt. Ltd. ("VIALA", "we", "our", "us") operates the pharmaceutical inventory lifecycle management platform. Our registered office is located in India. 
+                    VIALA Technologies Pvt. Ltd. (&quot;VIALA&quot;, &quot;we&quot;, &quot;our&quot;, &quot;us&quot;) operates the pharmaceutical inventory lifecycle management platform. Our registered office is located in India. 
                   </p>
                   <p className="text-sm text-[#4B5563]">
                     If you have any questions about this Privacy Policy, your personal data, or data practices, please reach out to our Data Protection Officer at: <a href="mailto:privacy@viala.app" className="text-emerald-600 font-bold hover:underline">privacy@viala.app</a>.
@@ -256,7 +256,7 @@ export default function PrivacyPolicyPage() {
                   <ul className="list-disc pl-5 space-y-2 text-sm text-[#4B5563]">
                     <li>Request full access or data extracts in CSV/JSON format.</li>
                     <li>Update or modify incorrect organization records.</li>
-                    <li>Request erasure of personal information ("right to be forgotten").</li>
+                    <li>Request erasure of personal information (&quot;right to be forgotten&quot;).</li>
                     <li>Restrict or object to processing parameters.</li>
                   </ul>
                   <p className="text-sm text-[#4B5563]">

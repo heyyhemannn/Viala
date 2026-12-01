@@ -7,11 +7,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
-    "lint:fix": "eslint . --ext .js,.jsx,.ts,.tsx --fix",
-    "test:eslint": "jest eslint/__tests__",
-    "test:api": "node simple-test.js",
-    "test": "node --experimental-json-modules test-system.js"
+    "typecheck": "tsc --noEmit --incremental false",
+    "lint": "eslint . --max-warnings=0",
+    "test": "npm run test:regression && npm run test:eslint",
+    "test:regression": "node scripts/test-regression.mjs",
+    "test:eslint": "jest --runInBand",
+    "test:framework": "node scripts/test-framework.mjs",
+    "test:production": "node scripts/test-production.mjs",
+    "scan:credentials": "node scripts/scan-credentials.mjs"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.11",

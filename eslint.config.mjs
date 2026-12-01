@@ -4,6 +4,7 @@ import { createRequire } from 'module';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
+const detachedPrototypes = require("./scripts/prototype-lint-exclusions.json");
 
 // Import configurations
 import nextConfigCore from "eslint-config-next/core-web-vitals";
@@ -27,13 +28,21 @@ const eslintConfig = [
       'require-client-directive/enforce': 'error'
     }
   },
+  // Archived prototype paths are individually enumerated and checked against the production source graph.
+  {
+    files: ["eslint/**/*.cjs"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
   // Override default ignores
   {
     ignores: [
       ".next/**",
       "out/**",
       "build/**",
-      "next-env.d.ts"
+      "next-env.d.ts",
+      "coverage/**",
+      ".test-output/**",
+      ...detachedPrototypes
     ]
   }
 ];

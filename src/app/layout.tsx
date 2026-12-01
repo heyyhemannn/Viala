@@ -1,18 +1,27 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { RootLayoutClient } from "@/components/layout/root-layout-client";
 import { ConfigValidator } from "@/lib/config-validator";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const plusJakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", weight: ["400", "500", "600", "700", "800"] });
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  variable: "--font-inter",
+  weight: "400 800",
+  display: "swap",
+});
+const plusJakarta = localFont({
+  src: "./fonts/plus-jakarta-sans-latin.woff2",
+  variable: "--font-jakarta",
+  weight: "400 800",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "VIALA | Make Every Medicine Matter",
   description: "The platform that helps healthcare organizations prevent medicine waste and recover value before expiry.",
 };
 
-// Build trigger to force Vercel deployment of the latest main branch
 // Validate configuration on startup
 if (typeof window === 'undefined') {
   const g = globalThis as typeof globalThis & { __vialaConfigLogged?: boolean }

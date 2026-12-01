@@ -52,10 +52,10 @@ export default function SecurityPage() {
               <ShieldCheck className="w-3.5 h-3.5" /> Security
             </span>
             <h1 className="text-4xl md:text-5xl font-black mb-5 leading-tight" style={{ fontFamily: 'var(--font-jakarta)' }}>
-              Security is not a feature.<br />It's the foundation.
+              Security is not a feature.<br />It&apos;s the foundation.
             </h1>
             <p className="text-[#94A3B8] text-lg leading-relaxed">
-              VIALA handles sensitive pharmaceutical inventory and patient-adjacent data. We treat security with the same rigour as a hospital system — because our customers' compliance depends on it.
+              VIALA handles sensitive pharmaceutical inventory and patient-adjacent data. We treat security with the same rigour as a hospital system — because our customers&apos; compliance depends on it.
             </p>
           </div>
         </div>
@@ -109,7 +109,7 @@ export default function SecurityPage() {
               <div>
                 <h3 className="text-lg font-black mb-2" style={{ fontFamily: 'var(--font-jakarta)' }}>Found a vulnerability?</h3>
                 <p className="text-[#94A3B8] text-sm leading-relaxed mb-4">
-                  We run a responsible disclosure programme. If you discover a security issue in VIALA, please report it privately. We'll acknowledge within 24 hours and remediate critical issues within 72 hours.
+                  We run a responsible disclosure programme. If you discover a security issue in VIALA, please report it privately. We&apos;ll acknowledge within 24 hours and remediate critical issues within 72 hours.
                 </p>
                 <a href="mailto:security@viala.app" className="inline-flex items-center gap-2 text-sm font-bold text-[#34D399] hover:gap-3 transition-all">
                   security@viala.app <ExternalLink className="w-4 h-4" />

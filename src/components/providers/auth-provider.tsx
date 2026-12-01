@@ -65,15 +65,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter()
 
   useEffect(() => {
-    if (!isConfigured) {
-      setSnapshot({
-        user: null,
-        status: 'unconfigured',
-        identityVerified: false,
-        authError: 'Authentication service is not configured.',
-      })
-      return
-    }
+    if (!isConfigured) return;
+    let active = true;
 
     let controller: ReturnType<typeof createAuthStateController> | null = null
     let subscription: { unsubscribe: () => void } | null = null
@@ -90,15 +83,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       void controller.restoreSession()
     } catch {
-      setSnapshot({
-        user: null,
-        status: 'error',
-        identityVerified: false,
-        authError: 'Unable to initialise authentication client.',
+      queueMicrotask(() => {
+        if (active) {
+          setSnapshot({
+            user: null,
+            status: 'error',
+            identityVerified: false,
+            authError: 'Unable to initialise authentication client.',
+          })
+        }
       })
     }
 
     return () => {
+      active = false
       controller?.dispose()
       if (controllerRef.current === controller) {
         controllerRef.current = null

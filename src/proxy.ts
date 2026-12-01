@@ -19,6 +19,11 @@ export const config = {
 };
 
 export async function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  if (process.env.NODE_ENV === "production" && (pathname === "/test" || pathname.startsWith("/test/"))) {
+    return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+
   const { response, userClaims, isConfigured } =
     await updateSupabaseSession(request);
 

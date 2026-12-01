@@ -20,7 +20,7 @@ if (typeof globalThis.fetch === 'undefined') {
   // For Node.js < 18, we need to polyfill fetch
   try {
     globalThis.fetch = (await import('node-fetch')).default;
-  } catch (error) {
+  } catch {
     console.error('❌ This script requires Node.js 18+ or node-fetch package');
     console.error('   Install with: npm install node-fetch');
     process.exit(1);

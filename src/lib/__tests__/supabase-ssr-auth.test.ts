@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import Module from "node:module";
 import path from "node:path";
-import type { AuthChangeEvent, Session, SupabaseClient, User } from "@supabase/supabase-js";
+import type { Session, SupabaseClient, User } from "@supabase/supabase-js";
 
 const originalLoad = (Module as unknown as {
   _load: (request: string, parent: unknown, isMain: boolean) => unknown;
@@ -23,7 +23,6 @@ let mockCookieHeaderBatchesToInvoke: Array<{
   headers?: Record<string, string>;
 }> = [];
 let mockCookieStoreErrorMessage: string | null = null;
-let createServerClientCallCount = 0;
 let createBrowserClientCallCount = 0;
 
 function makeCookieJar(initial: Record<string, string> = {}) {
@@ -161,7 +160,6 @@ function makeNextResponse(headersInit: Record<string, string> = {}) {
           };
         }
       ) {
-        createServerClientCallCount += 1;
         return {
           __cookiesApi: opts.cookies,
           auth: {
@@ -189,6 +187,7 @@ function makeNextResponse(headersInit: Record<string, string> = {}) {
 const {
   createBrowserSupabaseClient,
   resetBrowserSupabaseClientForTests,
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 } = require("../supabase/client") as typeof import("../supabase/client");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { createServerSupabaseClient } = require("../supabase/server") as typeof import("../supabase/server");
@@ -199,11 +198,13 @@ const {
   createAuthStateController,
   mapSupabaseUser,
   sanitizeRedirectPath,
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 } = require("../supabase/auth-state") as typeof import("../supabase/auth-state");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const {
   EnvConfigurationError,
   assertNoConflictingPublicAliases,
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 } = require("../env/public") as typeof import("../env/public");
 
 // Direct imports of all 9 disabled route handlers
@@ -236,7 +237,6 @@ function resetEnvAndMocks() {
   mockGetUserResult = { data: { user: null }, error: null };
   mockCookieHeaderBatchesToInvoke = [];
   mockCookieStoreErrorMessage = null;
-  createServerClientCallCount = 0;
   createBrowserClientCallCount = 0;
   process.env.NEXT_PUBLIC_SUPABASE_URL = VALID_URL;
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = VALID_PUBLISHABLE_KEY;
@@ -557,7 +557,6 @@ test("P1-R03: proxy accumulates multiple cookie/header batches, preserves Cache-
 
 test("P1-F01, P1-F03 & 1D-C01: serialised commands, failed-command reconciliation, and active-command events keep UI and SDK session consistent", async () => {
   let sdkSessionUser: User | null = null;
-  let controllerRef!: ReturnType<typeof createAuthStateController>;
   let getUserOverride: (() => Promise<{ data: { user: User | null }; error: { message: string } | null }>) | null =
     null;
 
@@ -615,7 +614,7 @@ test("P1-F01, P1-F03 & 1D-C01: serialised commands, failed-command reconciliatio
     },
   } as unknown as SupabaseClient;
 
-  controllerRef = createAuthStateController(statefulSupabase, () => {});
+  const controllerRef = createAuthStateController(statefulSupabase, () => {});
 
   const flush = () => new Promise<void>((r) => setImmediate(r));
 
@@ -930,6 +929,51 @@ test("P1-07, P2-R04 & P2-R05: legacy auth-token cookies cannot authenticate, and
   const mapped = mapSupabaseUser(makeFakeUser("user-1"));
   assert.equal(mapped.role, null);
   assert.equal(mapped.organization_id, undefined);
+});
+
+test("1E-R02: session termination from unverified state clears a genuine SDK session", async () => {
+  let sdkUser: User | null = makeFakeUser("recovery");
+  let verifyUnavailable = true;
+  let outcome: "returned-error" | "thrown-error" | "success" = "returned-error";
+  const sdk = {
+    auth: {
+      async getUser() {
+        return verifyUnavailable
+          ? { data: { user: null }, error: { message: "Transient verification outage" } }
+          : { data: { user: sdkUser }, error: null };
+      },
+      async signOut() {
+        if (outcome === "returned-error") return { error: { message: "Provider detail" } };
+        if (outcome === "thrown-error") throw new Error("Provider detail");
+        sdkUser = null;
+        return { error: null };
+      },
+    },
+  } as unknown as SupabaseClient;
+  const snapshots: Array<{ status: string; user: unknown; identityVerified: boolean }> = [];
+  const controller = createAuthStateController(sdk, (snapshot) => snapshots.push(snapshot));
+  try {
+    await controller.restoreSession();
+    assert.equal(snapshots.at(-1)?.status, "error");
+    assert.ok(sdkUser);
+    for (const failure of ["returned-error", "thrown-error"] as const) {
+      outcome = failure;
+      const result = await controller.signOut();
+      assert.ok(result.error);
+      assert.doesNotMatch(result.error, /Provider detail/);
+      assert.equal(snapshots.at(-1)?.status, "error");
+      assert.ok(sdkUser);
+    }
+    outcome = "success";
+    assert.deepEqual(await controller.signOut(), {});
+    verifyUnavailable = false;
+    await controller.restoreSession();
+    assert.equal(sdkUser, null);
+    assert.equal(snapshots.at(-1)?.status, "unauthenticated");
+    assert.ok(snapshots.every(s => !s.identityVerified && s.user === null));
+  } finally {
+    controller.dispose();
+  }
 });
 
 test.after(() => {

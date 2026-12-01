@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Shield, Mail, FileText, ArrowRight, CheckCircle, Clock } from 'lucide-react';
+import { FileText, ArrowRight, CheckCircle, Clock } from 'lucide-react';
 
 const SECTIONS = [
   { id: 'agreement', title: '1. Agreement to Terms' },
@@ -134,7 +134,7 @@ export default function TermsOfServicePage() {
                     1. Agreement to Terms
                   </h2>
                   <p className="text-sm text-[#4B5563]">
-                    These Terms of Service ("Terms") represent a legally binding agreement made between you, whether personally or on behalf of an entity ("you", "customer"), and VIALA Technologies Pvt. Ltd. ("VIALA", "we", "our", "us"), concerning your access to and use of our web application, APIs, and associated inventory services.
+                    These Terms of Service (&quot;Terms&quot;) represent a legally binding agreement made between you, whether personally or on behalf of an entity (&quot;you&quot;, &quot;customer&quot;), and VIALA Technologies Pvt. Ltd. (&quot;VIALA&quot;, &quot;we&quot;, &quot;our&quot;, &quot;us&quot;), concerning your access to and use of our web application, APIs, and associated inventory services.
                   </p>
                   <p className="text-sm text-[#4B5563]">
                     By creating an enterprise profile, completing an integration setup, or using the platform, you acknowledge that you have read, understood, and agree to be bound by all of these Terms.
@@ -254,7 +254,7 @@ export default function TermsOfServicePage() {
                     9. Limitation of Liability
                   </h2>
                   <p className="text-sm text-[#4B5563]">
-                    To the maximum extent permitted by applicable Indian law, VIALA's total liability for any claim arising from system use is capped at the fees paid to VIALA in the 3 months immediately preceding the event. We are not liable for indirect, consequential, or punitive damages.
+                    To the maximum extent permitted by applicable Indian law, VIALA&apos;s total liability for any claim arising from system use is capped at the fees paid to VIALA in the 3 months immediately preceding the event. We are not liable for indirect, consequential, or punitive damages.
                   </p>
                 </section>
 
