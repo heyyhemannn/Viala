@@ -26,10 +26,11 @@ try {
     assert.match(await positive.text(), /Server-only import works/);
     const negative = await request("/blocked");
     assert.equal(negative.status, 500);
-    const diagnostic = (await negative.text()) + logs();
-    assert.match(diagnostic, /server-only/i);
-    assert.match(diagnostic, /Client Component|use client/i);
-    assert.doesNotMatch(diagnostic, /Can't resolve 'server-only'/);
+    await negative.text();
+    const diagnostic = logs();
+    assert.ok(/(?:needs|depends on) "server-only".*Server Component/i.test(diagnostic), "Expected a compilation diagnostic for the server-only marker");
+    assert.ok(/app\/blocked\/page\.js/.test(diagnostic), "Expected the Client Component in the rejected import trace");
+    assert.ok(!/Can\x27t resolve \x27server-only\x27/.test(diagnostic), "A missing module is not an import-boundary check");
     console.log("PASS actual Next.js compilation: server import 200; client import rejected by the server-only boundary.");
   });
   const blocked = [

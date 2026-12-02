@@ -183,7 +183,6 @@ function makeNextResponse(headersInit: Record<string, string> = {}) {
   return originalLoad.call(this, request, parent, isMain);
 };
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const {
   createBrowserSupabaseClient,
   resetBrowserSupabaseClientForTests,
@@ -193,14 +192,12 @@ const {
 const { createServerSupabaseClient } = require("../supabase/server") as typeof import("../supabase/server");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { proxy } = require("../../proxy") as typeof import("../../proxy");
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const {
   createAuthStateController,
   mapSupabaseUser,
   sanitizeRedirectPath,
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 } = require("../supabase/auth-state") as typeof import("../supabase/auth-state");
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const {
   EnvConfigurationError,
   assertNoConflictingPublicAliases,

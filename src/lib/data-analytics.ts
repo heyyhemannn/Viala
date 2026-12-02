@@ -464,41 +464,13 @@ export class DemandForecastingEngine {
   }
 }
 
-// Data Loading Functions with improved error handling
+// Data Loading Functions — detached prototype helpers (public /datasets/* removed per 1F-R04)
 export async function loadSalesData(): Promise<SalesRecord[]> {
-  try {
-    const response = await fetch('/datasets/sales_data.csv')
-    if (!response.ok) {
-      throw new Error(`Failed to fetch sales data: ${response.status} ${response.statusText}`)
-    }
-    const csvText = await response.text()
-    if (!csvText.trim()) {
-      throw new Error('Sales data file is empty')
-    }
-    return parseCsvToSalesRecords(csvText)
-  } catch (error) {
-    console.error('Error loading sales data:', error)
-    // Return empty array instead of throwing to prevent app crashes
-    return []
-  }
+  return []
 }
 
 export async function loadPurchaseData(): Promise<PurchaseRecord[]> {
-  try {
-    const response = await fetch('/datasets/purchase_data.csv')
-    if (!response.ok) {
-      throw new Error(`Failed to fetch purchase data: ${response.status} ${response.statusText}`)
-    }
-    const csvText = await response.text()
-    if (!csvText.trim()) {
-      throw new Error('Purchase data file is empty')
-    }
-    return parseCsvToPurchaseRecords(csvText)
-  } catch (error) {
-    console.error('Error loading purchase data:', error)
-    // Return empty array instead of throwing to prevent app crashes
-    return []
-  }
+  return []
 }
 
 // CSV Parsing Functions - Simplified and matching actual data structure

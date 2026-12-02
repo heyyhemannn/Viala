@@ -6,7 +6,7 @@
 > **Date:** 1 December 2026  
 > **Scope:** Sequenced Phases 1–8 implementation tasks, gates, tests, and evidence requirements.
 
-> **Status Notice:** All implementation tasks below are **Not Started**. Design approval of PRD v0.9, Architecture v0.1, and Schema v0.9 does **not** mark any task complete. Each phase requires explicit approval and verified completion evidence before the next phase begins.
+> **Status Notice:** Phase 1 is **In Progress** (Packages 1A–1E completed; Package 1F engineering work and hosted S07/S09/S10 verified with Extended S11 partial and external credential remediation open; Package 1G and pre-public-launch gates pending). Phases 2–8 are **Not Started**. Design approval of PRD v0.9, Architecture v0.1, and Schema v0.9 does **not** mark any implementation phase complete. Each phase requires explicit approval and verified completion evidence before the next phase begins.
 
 ---
 
@@ -39,9 +39,9 @@
 - **Explicit Exclusions:** No operational Postgres tables, inventory imports, risk calculations, or resolution workflows yet.
 - **Blocking Gates & Required Evidence:** Confirmed credential rotation evidence; clean `tsc`, `eslint`, `next build`, and CI run logs.
 
-### Phase 1 Work-Package Gates (Packages 1D–1F & Pre-Public-Launch)
+### Phase 1 Work-Package Gates (Packages 1D–1G & Pre-Public-Launch)
 
-- **Package 1D — Supabase SSR & Authentication Gates:**
+- **Package 1D — Supabase SSR & Authentication Gates (Completed — `374b52d`):**
   - Build-time `server-only` module protection.
   - Browser/server Supabase client separation.
   - Prohibited Client Component import verification.
@@ -50,17 +50,23 @@
   - Verified session refresh and cookie propagation in Next.js 16 `src/proxy.ts`.
   - Removal of legacy authentication (`src/lib/auth.ts`, `src/lib/demo-auth.ts`, `ProductionAuthProvider`, `/api/auth/*`) and metadata-based authorisation.
   - Authentication must not grant operational permissions before Phase 2.
-- **Package 1E — Mock-Data Isolation Gates (Implemented — Pending Independent Review):**
-  - See the [Package 1E report](./PACKAGE_1E.md) for mock-data disposition, the API boundary, CSP origin decisions, and remaining verification gates.
+- **Package 1E — Mock-Data Isolation Gates (Completed & Accepted — `4b72205`):**
+  - See the [Package 1E report](./PACKAGE_1E.md) for mock-data disposition, the API boundary, and CSP origin decisions.
   - The shared production layout no longer mounts operational prototype providers. The reserved development diagnostic validates public configuration without requesting data, and the marketing navigation uses the existing authenticated sign-out controller.
-  - Operational and chat routes fail closed. Live sign-out and post-logout behaviour remain outstanding until verified with separate authorisation.
-- **Package 1F — Engineering Quality, Testing & CI Gates:**
-  - Portable, repository-relative regression test configuration and permanent test execution commands.
-  - ESLint and Jest tooling remediation.
-  - Reproducible font loading, successful production `next build`, and actual Next.js framework-level `server-only` negative import test.
-  - Dependency security assessment and CI integration (`.github/workflows/ci.yml`).
-  - Outstanding live auth verification carried forward from 1D-S: `S07` (actual session refresh), `S09` (live sign-out), `S10` (post-logout protection), and extended `S11` (authenticated/refresh cache verification).
-  - **Mandatory auth integration gate (1E-R02):** With an existing Supabase SDK session, reproduce a transient identity-verification failure and verify a safe logout or session recovery from controller status `error` in both desktop and mobile navigation. Cover returned and thrown logout failures. Prove actual session termination and denial of post-logout access without fabricating an authenticated identity or granting operational permissions.
+  - Operational and chat routes fail closed (`401` unauthenticated, `503` authenticated before Phase 2).
+- **Package 1F — Engineering Quality, Testing & CI Gates (In Closure Review — intermediate commit `f89307a` + working-tree delta):**
+  - See the [Package 1F verification report](./PACKAGE_1F.md) for implementation evidence, controlled hosted verification, and open acceptance gates.
+  - Portable, repository-relative regression test configuration (`36` application tests) and permanent test execution commands.
+  - ESLint 9 flat-config and Jest CommonJS tooling remediation (`3` ESLint RuleTester cases).
+  - Reproducible font loading, successful production `next build --webpack`, and actual Next.js framework-level `server-only` negative import test (`npm run test:framework`) plus production HTTP/CSP verification (`npm run test:production`).
+  - Dependency security assessment (`0` npm audit findings in both scopes) and CI workflow (`.github/workflows/ci.yml`; remote GitHub Actions pending push authorisation).
+  - Hosted auth verification carried forward from 1D-S: `S07` explicit hosted SDK refresh (`PASS`), `S09` live sign-out (`PASS`), `S10` post-logout denial (`PASS`); `Extended S11` remains `PARTIAL` and live `verify-ssr.cjs --live` (`task-2368`, 1 December 2026) passed `V01`–`V08` before failing at `V09` (`unexpected_navigation` during the 1-hour `about:blank` wait; `V10`–`V14` `NOT EXECUTED`). Automatic SSR refresh (`1F-R02`, `1F-R06`) and cookie-writing response cache protection remain `OPEN` awaiting separate owner authorisation.
+  - **Mandatory auth integration gate (1E-R02):** Verified via stateful SDK mock across desktop and mobile navigation (`End session` recovery control, transient identity-verification failure, returned and thrown logout failures, and local mock-session clearance without granting operational permissions).
+  - External credential disposition (1 December 2026): Gmail closed by owner verification. Independently observed Vercel All Deployments login protection, Git provider connection choices, and anonymous 302 redirects to Vercel SSO at production and three historical deployment roots. The live project environment list has four entries, superseding the earlier empty-list report. Historical JWT fallback use and historical Supabase privileged-key exposure remain unknown. See PACKAGE_1F.md for remaining trust and key-retirement checks.
+  - The single-verifier signed-out Chrome preflight passed; the manual live leg remains pending. Exclude the untracked baseline lockfile copy from the archive and proposed commit.
+  - Independent acceptance on hold pending the live automatic SSR capture and outstanding evidence detailed in PACKAGE_1F.md. Remote CI awaits separate authorisation.
+- **Package 1G — Final Phase 1 Closure & Hygiene Review (Pending):**
+  - Required before Phase 1 can be marked complete.
 - **Mandatory Pre-Public-Launch Gates:**
   - Verified distributed abuse prevention for the public demo endpoint (`/api/book-demo`).
   - Verified streaming or upstream request-body size enforcement (beyond post-read 16 KB validation).

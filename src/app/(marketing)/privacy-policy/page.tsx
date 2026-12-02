@@ -132,7 +132,7 @@ export default function PrivacyPolicyPage() {
                     1. Who We Are
                   </h2>
                   <p className="text-sm text-[#4B5563]">
-                    VIALA Technologies Pvt. Ltd. (&quot;VIALA&quot;, &quot;we&quot;, &quot;our&quot;, &quot;us&quot;) operates the pharmaceutical inventory lifecycle management platform. Our registered office is located in India. 
+                    VIALA Technologies Pvt. Ltd. (&quot;VIALA&quot;, &quot;we&quot;, &quot;our&quot;, &quot;us&quot;) operates the pharmaceutical inventory lifecycle management platform. Our registered office is located in India.
                   </p>
                   <p className="text-sm text-[#4B5563]">
                     If you have any questions about this Privacy Policy, your personal data, or data practices, please reach out to our Data Protection Officer at: <a href="mailto:privacy@viala.app" className="text-emerald-600 font-bold hover:underline">privacy@viala.app</a>.

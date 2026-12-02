@@ -46,6 +46,8 @@
   "src/hooks/use-dashboard-metrics.ts",
   "src/hooks/use-data-analytics.ts",
   "src/hooks/use-error-handler.ts",
+  "src/hooks/use-pharmacy-chat.ts",
+  "src/hooks/use-rescue-actions.ts",
   "src/hooks/use-viala-chat.ts",
   "src/lib/advanced-fefo-engine.ts",
   "src/lib/alerts.ts",

@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "typecheck": "tsc --noEmit --incremental false",
     "lint": "eslint . --max-warnings=0",
@@ -14,7 +14,8 @@
     "test:eslint": "jest --runInBand",
     "test:framework": "node scripts/test-framework.mjs",
     "test:production": "node scripts/test-production.mjs",
-    "scan:credentials": "node scripts/scan-credentials.mjs"
+    "scan:credentials": "node scripts/scan-credentials.mjs",
+    "test:hosted-auth": "node scripts/hosted-auth-probe.mjs"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.11",
@@ -36,15 +37,12 @@
     "clsx": "^2.1.1",
     "d3-shape": "^3.2.0",
     "date-fns": "^4.1.0",
-    "express-rate-limit": "^8.2.1",
     "framer-motion": "^12.40.0",
     "geist": "^1.7.2",
-    "jspdf": "^3.0.4",
-    "jspdf-autotable": "^5.0.2",
     "lucide-react": "^0.562.0",
-    "next": "16.0.10",
+    "next": "16.4.6",
     "next-themes": "^0.4.6",
-    "nodemailer": "^9.0.1",
+    "nodemailer": "10.1.4",
     "react": "19.2.1",
     "react-dom": "19.2.1",
     "react-is": "^19.2.3",
@@ -55,7 +53,7 @@
     "tailwind-merge": "^3.4.0",
     "tesseract.js": "^7.0.0",
     "vaul": "^1.1.2",
-    "zod": "^4.2.1"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -65,14 +63,11 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/uuid": "^10.0.0",
-    "@typescript-eslint/eslint-plugin": "^6.0.0",
-    "@typescript-eslint/parser": "^6.0.0",
     "babel-plugin-react-compiler": "1.0.0",
     "commander": "^14.0.2",
     "dotenv": "^17.2.3",
-    "eslint": "^8.56.0",
-    "eslint-config-next": "16.0.10",
-    "eslint-plugin-jest": "^27.6.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
     "jest": "^29.5.0",
     "node-fetch": "^2.7.0",
     "tailwindcss": "^4",

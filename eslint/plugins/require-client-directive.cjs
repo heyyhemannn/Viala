@@ -2,6 +2,7 @@
 module.exports = {
   meta: {
     type: 'problem',
+    fixable: 'code',
     docs: {
       description: 'Enforce \'use client\' directive in pages that use useAuth()',
       recommended: true,

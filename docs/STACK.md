@@ -10,28 +10,28 @@
 
 ## 1. Verified Technology Stack
 
-All versions below are verified from [package.json](../package.json), [package-lock.json](../package-lock.json) (via [Architecture v0.1 §1](./ARCHITECTURE.md)), [.npmrc](../.npmrc), [tsconfig.json](../tsconfig.json), [next.config.ts](../next.config.ts), and [jest.config.js](../jest.config.js).
+All versions below are verified from [package.json](../package.json), [package-lock.json](../package-lock.json) (via [Architecture v0.1 §1](./ARCHITECTURE.md)), [.npmrc](../.npmrc), [tsconfig.json](../tsconfig.json), [next.config.ts](../next.config.ts), and [jest.config.cjs](../jest.config.cjs).
 
 ### 1.1 Declared & Lockfile-Verified Packages
 
-| Layer | Package | `package.json` Range | Verified Lockfile Version *(Arch §1)* | Notes |
+| Layer | Package | `package.json` Range | Verified Lockfile Version | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **Framework** | `next` | `16.0.10` | `16.0.10` | App Router; `reactCompiler: true` in `next.config.ts` |
+| **Framework** | `next` | `16.4.6` | `16.4.6` | App Router; `reactCompiler: true` in `next.config.ts` |
 | **UI Runtime** | `react`, `react-dom` | `19.2.1` | `19.2.1` | React 19 |
 | **Language** | `typescript` | `^5.9.3` | `5.9.3` | `strict: true` in `tsconfig.json`; path alias `@/* → ./src/*` |
 | **Styling** | `tailwindcss`, `@tailwindcss/postcss` | `^4` | `4.1.18` | Tailwind CSS v4 |
-| **Validation** | `zod` | `^4.2.1` | `4.2.1` | Runtime schema validation for API/env/import inputs |
+| **Validation** | `zod` | `4.6.6` | `4.6.6` | Runtime schema validation for API/env/import inputs |
 | **Backend SDK** | `@supabase/supabase-js`, `@supabase/ssr` | `^2.108.2`, `0.10.3` | `2.108.2`, `0.10.3` | Supabase client and cookie-based Next.js SSR |
 | **Server Boundary** | `server-only` | `^0.0.1` | `0.0.1` | Build-time Client Component import guard |
 | **UI Primitives** | `@radix-ui/react-*`, `lucide-react`, `recharts`, `sonner` | Various | See `package-lock.json` | Existing component primitives |
-| **Legacy / Existing** | `nodemailer` (`^9.0.1`), `openai`, `@google/generative-ai`, `ai`, `tesseract.js` | Various | See `package-lock.json` | `jsonwebtoken` removed in Package 1D; AI/OCR packages are **not** approved for MVP operational auth or regulated decisions |
-| **Testing / Lint** | `eslint` (`^8.56.0`), `eslint-config-next` (`16.0.10`), `jest` (`^29.5.0`) | `^8.56.0` / `^29.5.0` | See `package-lock.json` | `jest.config.js` currently targets `eslint/__tests__/**/*.test.js` only |
+| **Email and detached OCR** | `nodemailer`, `tesseract.js` | `10.1.4`, `^7.0.0` | See `package-lock.json` | Demo email stays disabled. The OCR prototype has no production route. |
+| **Testing / Lint** | `eslint` (`9.39.5`), `eslint-config-next` (`16.4.6`), `jest` (`^29.5.0`) | `9.39.5` / `^29.5.0` | See `package-lock.json` | Jest covers the existing CommonJS ESLint rule tests. The application regression suite uses the Node test runner. |
 
 ### 1.2 Package Manager & Build Configuration
 
 - **Package manager:** `npm` with a v3 `package-lock.json`.
-- **`.npmrc`:** Contains `legacy-peer-deps=true`.
-- **Workspace status:** `node_modules` is not installed in the Phase 0 workspace, so `tsc`, `eslint`, `jest`, and `next build` have not been executed yet.
+- **`.npmrc`:** Peer checks are enabled. Use Node.js 22 (22.13 or newer) and `npm ci`.
+- **Build:** Next.js uses the Webpack production compiler and locally vendored Inter and Plus Jakarta Sans font assets. See the Package 1F report for the execution results.
 
 ### 1.3 Required (Not Yet Adopted) & Proposed Future Dependencies
 
@@ -44,6 +44,10 @@ All versions below are verified from [package.json](../package.json), [package-l
 | **Conditional future** | Ed25519 signature verifier | Signed-export snapshot verification (`Schema §15`, conditional) | Phase 3+ / 8 |
 
 ---
+
+### Engineering verification commands
+
+Use `npm run typecheck`, `npm run lint`, and `npm test`. Use `npm run test:framework` for the real Next.js import boundary. Build with `npm run build` and verify the emitted server, browser files and loopback HTTP responses with `npm run test:production`. The [Package 1F report](./PACKAGE_1F.md) records configuration, evidence and known gates.
 
 ## 2. Application Architecture (Modular Monolith)
 

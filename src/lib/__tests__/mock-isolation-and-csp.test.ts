@@ -292,7 +292,7 @@ test("1E.6: marketing navigation hides unverified identity and offers safe deskt
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const layout = require("../../app/(marketing)/layout").default as typeof import("../../app/(marketing)/layout").default;
-    type Element = { type: unknown; props: { children?: unknown; role?: string; onClick?: () => Promise<void> } };
+    type Element = { type: unknown; props: { id?: string; "aria-hidden"?: boolean; children?: unknown; role?: string; onClick?: () => Promise<void> } };
     function elements(node: unknown): Element[] {
       if (Array.isArray(node)) return node.flatMap(elements);
       if (!node || typeof node !== "object" || !("props" in node)) return [];
@@ -322,16 +322,19 @@ test("1E.6: marketing navigation hides unverified identity and offers safe deskt
     authStatus = "error";
     signOutError = "raw-provider-detail";
     const recovery = () => render().filter(node => node.type === "button" && node.props.children === "End session");
-    assert.equal(recovery().length, 1);
+    assert.equal(recovery().length, 2);
+    assert.equal(render().find(node => node.props.id === "mobile-menu-panel")?.props["aria-hidden"], true);
     assert.doesNotMatch(JSON.stringify(render()), /user@example.test/);
     await recovery()[0].props.onClick?.();
     assert.match(JSON.stringify(render().filter(node => node.props.role === "alert")), /Unable to sign out cleanly/);
     states[1] = true; // Open mobile navigation in the hook-based renderer.
     assert.equal(recovery().length, 2);
+    assert.equal(render().find(node => node.props.id === "mobile-menu-panel")?.props["aria-hidden"], false);
     throwOnSignOut = true;
     await recovery()[1].props.onClick?.();
     assert.doesNotMatch(JSON.stringify(render()), /raw-provider-detail/);
     assert.equal(recovery().length, 2);
+    assert.equal(render().find(node => node.props.id === "mobile-menu-panel")?.props["aria-hidden"], false);
     throwOnSignOut = false;
     signOutError = undefined;
     await recovery()[1].props.onClick?.();

@@ -2,12 +2,10 @@ const { RuleTester } = require('eslint');
 const rule = require('../plugins/require-client-directive.cjs');
 
 const ruleTester = new RuleTester({
-  parserOptions: {
+  languageOptions: {
     ecmaVersion: 2020,
     sourceType: 'module',
-    ecmaFeatures: {
-      jsx: true,
-    },
+    parserOptions: { ecmaFeatures: { jsx: true } },
   },
 });
 
